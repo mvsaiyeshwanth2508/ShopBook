@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopBook v2 – Distribution Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#FBF6F0;
+  --sidebar:#160900;
+  --sidebar2:#1F0E02;
+  --sidebar-active:#D4680F;
+  --primary:#D4680F;
+  --primary-h:#B8540A;
+  --primary-l:#FBE9D6;
+  --gold:#E8A820;
+  --gold-l:#FDF6DC;
+  --text:#231208;
+  --text2:#7A5A42;
+  --text3:#B8956E;
+  --border:#EDD9C0;
+  --card:#FFFFFF;
+  --row:#FFF8F2;
+  --ok:#1E7A50;--ok-bg:#E6F5EE;
+  --err:#C0321E;--err-bg:#FDECEA;
+  --warn:#A07010;--warn-bg:#FDF6DC;
+  --info:#1558A0;--info-bg:#E4EEF9;
+  --sidebar-w:248px;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden;}
+
+/* ── SIDEBAR ── */
+#sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--sidebar) 0%,var(--sidebar2) 100%);display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:120;transition:transform .25s;}
+.sb-logo{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.sb-brand{font-family:'Sora',sans-serif;font-size:23px;font-weight:800;color:#FFF6ED;letter-spacing:-1px;}
+.sb-brand em{color:var(--gold);font-style:normal;}
+.sb-tagline{font-size:10.5px;color:rgba(255,190,120,0.4);margin-top:2px;letter-spacing:.5px;}
+.sb-biz{margin:0 12px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:10px 12px;}
+.sb-biz-name{font-size:13px;font-weight:700;color:rgba(255,230,190,0.9);}
+.sb-biz-sub{font-size:10.5px;color:rgba(255,190,120,0.45);margin-top:1px;}
+.sb-nav{padding:8px 0;flex:1;}
+.sb-sec{font-size:9.5px;font-weight:700;letter-spacing:1.6px;color:rgba(255,180,100,0.3);padding:14px 20px 5px;text-transform:uppercase;}
+.sb-item{display:flex;align-items:center;gap:11px;padding:10px 16px 10px 20px;cursor:pointer;transition:all .18s;color:rgba(255,220,180,0.6);font-size:13.5px;font-weight:600;border-left:3px solid transparent;position:relative;user-select:none;}
+.sb-item:hover{background:rgba(255,255,255,0.05);color:rgba(255,230,190,0.9);}
+.sb-item.active{background:rgba(212,104,15,0.22);color:#FFD4A0;border-left-color:var(--sidebar-active);}
+.sb-icon{font-size:15px;width:19px;text-align:center;flex-shrink:0;}
+.sb-badge{margin-left:auto;background:var(--err);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;min-width:20px;text-align:center;}
+.sb-footer{padding:14px 18px;border-top:1px solid rgba(255,255,255,0.06);font-size:11px;color:rgba(255,180,100,0.3);}
+#sb-toggle{display:none;position:fixed;top:14px;left:14px;z-index:130;background:var(--sidebar);border:none;border-radius:9px;width:40px;height:40px;cursor:pointer;font-size:20px;color:#FFD4A0;align-items:center;justify-content:center;}
+
+/* ── MAIN ── */
+#main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:var(--card);border-bottom:1.5px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:60;gap:12px;}
+.tb-title{font-family:'Sora',sans-serif;font-size:17px;font-weight:700;color:var(--text);white-space:nowrap;}
+.tb-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.tb-date{font-size:12.5px;background:var(--primary-l);padding:6px 14px;border-radius:20px;font-weight:700;color:var(--primary);white-space:nowrap;}
+.tb-search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:0 12px;height:38px;}
+.tb-search input{border:none;background:transparent;font-size:13.5px;font-family:'Nunito',sans-serif;color:var(--text);width:180px;}
+.tb-search input:focus{outline:none;}
+.content{padding:24px 28px;flex:1;}
+.section{display:none;animation:fadeIn .22s ease;}.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:20px 24px;margin-bottom:18px;}
+.card-title{font-family:'Sora',sans-serif;font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-title span{display:flex;align-items:center;gap:7px;}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.sc{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px 20px;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;right:-18px;top:-18px;width:80px;height:80px;background:var(--primary-l);border-radius:50%;opacity:.5;}
+.sc-icon{font-size:22px;margin-bottom:8px;}
+.sc-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.sc-value{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--text);}
+.sc-sub{font-size:11.5px;color:var(--text3);margin-top:3px;}
+.sc.orange{background:var(--primary);border-color:var(--primary-h);}
+.sc.orange .sc-label{color:rgba(255,230,200,.7);}
+.sc.orange .sc-value{color:#fff;}
+.sc.orange .sc-sub{color:rgba(255,230,200,.7);}
+.sc.orange::before{background:rgba(255,255,255,0.12);}
+.sc.green{background:var(--ok-bg);border-color:#A8D5B5;}
+.sc.green .sc-value{color:var(--ok);}
+.sc.red{background:var(--err-bg);border-color:#F5C6C6;}
+.sc.red .sc-value{color:var(--err);}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{background:#F9F1E8;color:var(--text2);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.7px;padding:10px 14px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:#FFF4E8;}
+.tbl-wrap{overflow-x:auto;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+.b-ok{background:var(--ok-bg);color:var(--ok);}
+.b-err{background:var(--err-bg);color:var(--err);}
+.b-warn{background:var(--warn-bg);color:var(--warn);}
+.b-info{background:var(--info-bg);color:var(--info);}
+.b-neu{background:#F0E8DE;color:var(--text2);}
+.b-gold{background:var(--gold-l);color:#7A5500;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 17px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .16s;font-family:'Nunito',sans-serif;white-space:nowrap;}
+.btn:active{transform:scale(.97);}
+.btn-p{background:var(--primary);color:#fff;}.btn-p:hover{background:var(--primary-h);}
+.btn-s{background:var(--primary-l);color:var(--primary);border:1.5px solid var(--border);}.btn-s:hover{background:#F0D8C0;}
+.btn-ok{background:var(--ok-bg);color:var(--ok);border:1px solid #A8D5B5;}
+.btn-err{background:var(--err-bg);color:var(--err);border:1px solid #F5C6C6;}.btn-err:hover{background:#F9D8D5;}
+.btn-ghost{background:transparent;color:var(--text2);border:1.5px solid var(--border);}.btn-ghost:hover{background:var(--bg);}
+.btn-sm{padding:5px 11px;font-size:11.5px;border-radius:7px;}
+.btn-icon{padding:7px;border-radius:8px;}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{font-size:11.5px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.fg input,.fg select,.fg textarea{padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13.5px;font-family:'Nunito',sans-serif;color:var(--text);background:#FDFAF7;transition:border .18s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--primary);background:#fff;}
+.fg textarea{resize:vertical;min-height:72px;}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);}
+
+/* ── MODAL ── */
+.mo{display:none;position:fixed;inset:0;background:rgba(15,5,0,.6);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.mo.open{display:flex;}
+.mo-box{background:var(--card);border-radius:18px;padding:26px 28px;width:520px;max-width:96vw;max-height:92vh;overflow-y:auto;position:relative;animation:slideUp .22s ease;}
+.mo-lg{width:680px;}.mo-xl{width:820px;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.mo-box h2{font-family:'Sora',sans-serif;font-size:17px;font-weight:700;color:var(--text);margin-bottom:20px;padding-bottom:14px;border-bottom:1.5px solid var(--border);}
+.mo-close{position:absolute;top:16px;right:16px;background:var(--bg);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--text2);display:flex;align-items:center;justify-content:center;}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:14px;flex-wrap:wrap;}
+.ph h1{font-family:'Sora',sans-serif;font-size:19px;font-weight:800;color:var(--text);}
+.ph p{font-size:12.5px;color:var(--text3);margin-top:2px;}
+.ph-right{display:flex;gap:9px;align-items:center;flex-wrap:wrap;}
+
+/* ── AVATAR ── */
+.av{width:34px;height:34px;border-radius:50%;background:var(--primary-l);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:var(--primary);flex-shrink:0;}
+
+/* ── MINI CHART BARS ── */
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:80px;padding-top:8px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+.bar-inner{background:var(--primary-l);border-radius:5px 5px 0 0;width:100%;transition:height .4s ease;min-height:4px;}
+.bar-inner.today{background:var(--primary);}
+.bar-lbl{font-size:9.5px;color:var(--text3);font-weight:700;}
+.bar-val{font-size:9px;color:var(--text3);}
+
+/* ── PROGRESS BAR ── */
+.prog-bar{height:7px;background:var(--border);border-radius:10px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;background:var(--primary);border-radius:10px;transition:width .4s;}
+.prog-fill.ok{background:var(--ok);}
+.prog-fill.err{background:var(--err);}
+
+/* ── SALE ITEM ROW ── */
+.sale-item-row{display:grid;grid-template-columns:2.5fr 0.8fr 1.1fr 0.9fr 32px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--border);}
+.sale-item-row:last-child{border-bottom:none;}
+.sir-inp{padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Nunito',sans-serif;color:var(--text);background:#FDFAF7;width:100%;}
+.sir-inp:focus{outline:none;border-color:var(--primary);}
+.sir-del{background:var(--err-bg);color:var(--err);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+
+/* ── BILL PRINT ── */
+.bill-header-strip{background:var(--primary);color:#fff;padding:14px 20px;border-radius:10px;margin-bottom:14px;text-align:center;}
+.bill-from-to{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;font-size:13px;}
+.bill-summary{background:var(--primary-l);border-radius:10px;padding:12px 16px;margin-top:12px;}
+.bill-summary-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13.5px;}
+.bill-grand{font-weight:800;font-size:16px;color:var(--primary);border-top:1.5px solid var(--border);padding-top:8px;margin-top:4px;}
+.bill-watermark{text-align:center;font-size:11px;color:var(--text3);margin-top:14px;padding-top:10px;border-top:1px dashed var(--border);}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;background:#1F0E02;color:#FFD4A0;padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:999;opacity:0;transform:translateY(8px);transition:all .28s;pointer-events:none;max-width:320px;}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.err{background:var(--err);color:#fff;}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:48px 20px;color:var(--text3);}
+.empty .ei{font-size:44px;margin-bottom:10px;}
+.empty h3{font-size:15px;font-weight:700;color:var(--text2);margin-bottom:5px;}
+.empty p{font-size:13px;}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:3px;background:#F0E5D8;border-radius:10px;padding:4px;margin-bottom:18px;flex-wrap:wrap;}
+.tab{padding:7px 15px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:var(--text2);transition:all .16s;white-space:nowrap;}
+.tab.active{background:var(--card);color:var(--primary);box-shadow:0 1px 6px rgba(0,0,0,0.09);}
+
+/* ── STOCK INDICATOR ── */
+.stock-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;}
+.sd-ok{background:var(--ok);}.sd-low{background:var(--warn);}.sd-out{background:var(--err);}
+
+/* ── WHATSAPP BTN ── */
+.btn-wa{background:#25D366;color:#fff;}.btn-wa:hover{background:#128C7E;}
+
+/* ── SECTION ALERT ── */
+.sec-alert{padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.sec-alert.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #D4B060;}
+.sec-alert.err{background:var(--err-bg);color:var(--err);border:1px solid #F5C6C6;}
+
+/* ── PRINT STYLES ── */
+@media print{
+  #sidebar,#topbar,.no-print,button{display:none!important;}
+  #main{margin-left:0!important;}
+  .mo-box{box-shadow:none;border:1px solid #ccc;max-height:none;overflow:visible;}
+  body{background:#fff;}
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){.stats-grid{grid-template-columns:repeat(2,1fr);}#sidebar{transform:translateX(-100%);}#sidebar.open{transform:translateX(0);}#main{margin-left:0;}#sb-toggle{display:flex;}.topbar{padding:14px 16px 14px 62px;}.content{padding:16px;}}
+@media(max-width:600px){.stats-grid{grid-template-columns:1fr 1fr;}.form-grid{grid-template-columns:1fr;}.ph{flex-direction:column;}.sale-item-row{grid-template-columns:1fr 1fr;}.sale-item-row .sir-del{grid-column:2;justify-self:end;}}
+</style>
+</head>
+<body>
+
+<!-- Mobile toggle -->
+<button id="sb-toggle" onclick="toggleSidebar()">☰</button>
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-brand">Shop<em>Book</em> <span style="font-size:11px;font-weight:400;color:rgba(255,200,120,0.4)">v2</span></div>
+    <div class="sb-tagline">Distribution Manager</div>
+  </div>
+  <div class="sb-biz" id="sb-biz-block">
+    <div class="sb-biz-name" id="sb-biz-name">My Business</div>
+    <div class="sb-biz-sub" id="sb-biz-sub">Owner name here</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Overview</div>
+    <div class="sb-item active" onclick="nav('dashboard',this)"><span class="sb-icon">📊</span>Dashboard</div>
+    <div class="sb-sec">Master Data</div>
+    <div class="sb-item" onclick="nav('customers',this)"><span class="sb-icon">🏪</span>Customers</div>
+    <div class="sb-item" onclick="nav('products',this)"><span class="sb-icon">📦</span>Products</div>
+    <div class="sb-item" onclick="nav('prices',this)"><span class="sb-icon">🏷️</span>Daily Prices</div>
+    <div class="sb-item" onclick="nav('stock',this)"><span class="sb-icon">🏗️</span>Stock / Godown</div>
+    <div class="sb-sec">Transactions</div>
+    <div class="sb-item" onclick="nav('newsale',this)"><span class="sb-icon">🧾</span>New Sale / Bill</div>
+    <div class="sb-item" onclick="nav('sales',this)"><span class="sb-icon">📋</span>Sales History</div>
+    <div class="sb-item" onclick="nav('purchases',this)"><span class="sb-icon">🚛</span>Purchases (Inward)</div>
+    <div class="sb-item" onclick="nav('payments',this)"><span class="sb-icon">💰</span>Payments<span id="pay-badge" class="sb-badge" style="display:none">0</span></div>
+    <div class="sb-sec">Business</div>
+    <div class="sb-item" onclick="nav('reports',this)"><span class="sb-icon">📈</span>Reports</div>
+    <div class="sb-item" onclick="nav('settings',this)"><span class="sb-icon">⚙️</span>Settings</div>
+  </div>
+  <div class="sb-footer" id="sb-footer">ShopBook v2 &bull; All data saved locally</div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<div id="main">
+<div class="topbar" id="topbar">
+  <div class="tb-title" id="tb-title">Dashboard</div>
+  <div class="tb-right">
+    <div class="tb-search no-print">
+      <span style="color:var(--text3);font-size:14px">🔍</span>
+      <input type="text" id="g-search" placeholder="Quick search…" oninput="globalSearch(this.value)">
+    </div>
+    <div class="tb-date" id="tb-date"></div>
+  </div>
+</div>
+<div class="content">
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="section active" id="sec-dashboard">
+  <div class="stats-grid">
+    <div class="sc orange"><div class="sc-icon">🧾</div><div class="sc-label">Today's Sales</div><div class="sc-value" id="d-sales">₹0</div><div class="sc-sub" id="d-bills">0 bills</div></div>
+    <div class="sc red"><div class="sc-icon">⏳</div><div class="sc-label">Outstanding</div><div class="sc-value" id="d-out">₹0</div><div class="sc-sub" id="d-out-shops">shops pending</div></div>
+    <div class="sc green"><div class="sc-icon">✅</div><div class="sc-label">Collected (month)</div><div class="sc-value" id="d-coll">₹0</div><div class="sc-sub">this month</div></div>
+    <div class="sc"><div class="sc-icon">📦</div><div class="sc-label">Active Products</div><div class="sc-value" id="d-prods">0</div><div class="sc-sub" id="d-cust-count">customers</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px">
+    <div class="card">
+      <div class="card-title"><span>📅 Sales Last 7 Days</span></div>
+      <div class="bar-chart" id="d-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📌 Quick Actions</span></div>
+      <div style="display:grid;gap:8px">
+        <button class="btn btn-p" style="width:100%;justify-content:center" onclick="nav('newsale',document.querySelector('[onclick*=newsale]'))">🧾 Create New Bill</button>
+        <button class="btn btn-s" style="width:100%;justify-content:center" onclick="openMo('mo-payment')">💰 Record Payment</button>
+        <button class="btn btn-s" style="width:100%;justify-content:center" onclick="nav('prices',document.querySelector('[onclick*=prices]'))">🏷️ Update Today's Prices</button>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="nav('purchases',document.querySelector('[onclick*=purchases]'))">🚛 Add Purchase / Inward</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="card">
+      <div class="card-title"><span>🧾 Recent Bills</span><button class="btn btn-s btn-sm" onclick="nav('sales',document.querySelector('[onclick*=sales]'))">See All →</button></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bill#</th><th>Customer</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead><tbody id="d-recent"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>⚠️ Pending Payments</span><button class="btn btn-err btn-sm" onclick="nav('payments',document.querySelector('[onclick*=payments]'))">Collect →</button></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Balance</th><th>Days</th></tr></thead><tbody id="d-pending"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>🏷️ Today's Price Board</span><button class="btn btn-s btn-sm" onclick="nav('prices',document.querySelector('[onclick*=prices]'))">Update Prices</button></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Unit</th><th>Today</th><th>Yesterday</th><th>Change</th><th>Stock</th></tr></thead><tbody id="d-priceboard"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ═══ CUSTOMERS ═══ -->
+<div class="section" id="sec-customers">
+  <div class="ph">
+    <div><h1>🏪 Customers</h1><p>Kirana shops, supermarkets, sweet shops & bakeries</p></div>
+    <div class="ph-right">
+      <input type="text" id="c-search" placeholder="🔍 Search…" oninput="renderCustomers()" style="padding:8px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;background:var(--card)">
+      <select id="c-city-filter" onchange="renderCustomers()" style="padding:8px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;background:var(--card)">
+        <option value="">All Cities</option>
+      </select>
+      <button class="btn btn-p" onclick="openCustModal()">+ Add Customer</button>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th></th><th>Shop Name</th><th>Type</th><th>City</th><th>Phone</th><th>Total Sales</th><th>Balance Due</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="c-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ═══ PRODUCTS ═══ -->
+<div class="section" id="sec-products">
+  <div class="ph">
+    <div><h1>📦 Products</h1><p>Your complete product catalogue</p></div>
+    <div class="ph-right">
+      <select id="p-cat-filter" onchange="renderProducts()" style="padding:8px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;background:var(--card)">
+        <option value="">All Categories</option>
+        <option>Rice</option><option>Dal / Pulses</option><option>Sugar</option><option>Flour</option><option>Oil</option><option>Spices</option><option>Salt</option><option>Other</option>
+      </select>
+      <button class="btn btn-p" onclick="openProdModal()">+ Add Product</button>
+    </div>
+  </div>
+  <div id="prod-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px;"></div>
+</div>
+
+<!-- ═══ DAILY PRICES ═══ -->
+<div class="section" id="sec-prices">
+  <div class="ph">
+    <div><h1>🏷️ Daily Prices</h1><p>Set market rates — auto-fills into bills</p></div>
+    <div class="ph-right">
+      <input type="date" id="price-date" onchange="renderPricesTable()" style="padding:8px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;">
+      <button class="btn btn-s" onclick="document.getElementById('price-date').value=todayStr();renderPricesTable()">Today</button>
+      <button class="btn btn-p" onclick="saveAllPrices()">💾 Save All Prices</button>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Product</th><th>Category</th><th>Unit</th><th>Previous Price</th><th>Today's Price (₹)</th><th>Change</th></tr></thead>
+      <tbody id="price-tbody"></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>📅 Price History</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Date</th><th>Product</th><th>Price</th></tr></thead>
+      <tbody id="price-hist-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ═══ STOCK ═══ -->
+<div class="section" id="sec-stock">
+  <div class="ph">
+    <div><h1>🏗️ Stock / Godown</h1><p>Track what's in your warehouse</p></div>
+    <button class="btn btn-p no-print" onclick="openMo('mo-stock-adj')">+ Adjust Stock</button>
+  </div>
+  <div id="stock-alert-box"></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Product</th><th>Unit</th><th>Opening Stock</th><th>Purchased</th><th>Sold</th><th>Current Stock</th><th>Status</th></tr></thead>
+      <tbody id="stock-tbody"></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>📜 Stock Movement Log</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Note</th></tr></thead>
+      <tbody id="stock-log-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ═══ NEW SALE ═══ -->
+<div class="section" id="sec-newsale">
+  <div class="ph"><div><h1>🧾 New Sale / Bill</h1><p>Create a bill for a customer</p></div></div>
+  <div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:20px">
+    <div>
+      <div class="card">
+        <div class="card-title"><span>📋 Bill Information</span></div>
+        <div class="form-grid" style="margin-bottom:14px">
+          <div class="fg"><label>Bill Date</label><input type="date" id="s-date" oninput="updatePriceGuide();refreshBillPreview()"></div>
+          <div class="fg"><label>Customer *</label><select id="s-cust" onchange="refreshBillPreview()"><option value="">-- Select Customer --</option></select></div>
+          <div class="fg"><label>Discount (₹)</label><input type="number" id="s-discount" value="0" min="0" oninput="refreshBillPreview()" placeholder="0"></div>
+          <div class="fg"><label>Notes / Remarks</label><input type="text" id="s-note" placeholder="Optional note…"></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <strong style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.6px">Items</strong>
+          <button class="btn btn-s btn-sm" onclick="addSaleRow()">+ Add Item</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--text3);margin-bottom:8px;display:grid;grid-template-columns:2.5fr .8fr 1.1fr .9fr 32px;gap:8px;padding:0 0 6px;border-bottom:1.5px solid var(--border);">
+          <span>Product</span><span>Qty</span><span>Price (₹)</span><span>Total</span><span></span>
+        </div>
+        <div id="s-items-container"></div>
+        <div style="background:var(--primary-l);border-radius:10px;padding:12px 14px;margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="color:var(--text2)">Subtotal</span><span id="s-subtotal">₹0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="color:var(--text2)">Discount</span><span id="s-disc-display" style="color:var(--ok)">₹0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;color:var(--primary);border-top:1.5px solid var(--border);padding-top:8px;margin-top:4px"><span>Grand Total</span><span id="s-grand">₹0</span></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" onclick="clearSale()">✕ Clear</button>
+          <button class="btn btn-p" onclick="saveSale()">💾 Save Bill</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title"><span>📄 Bill Preview</span></div>
+        <div id="bill-preview"></div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-title"><span>💹 Price Guide</span><span style="font-size:11px;color:var(--text3)" id="pg-date-label"></span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Price</th></tr></thead><tbody id="price-guide-tbody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SALES HISTORY ═══ -->
+<div class="section" id="sec-sales">
+  <div class="ph">
+    <div><h1>📋 Sales History</h1><p>All bills and transactions</p></div>
+    <div class="ph-right">
+      <input type="text" id="sh-search" placeholder="🔍 Bill# or customer…" oninput="renderSales()" style="padding:8px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;">
+      <input type="date" id="sh-date" onchange="renderSales()" style="padding:8px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;">
+      <select id="sh-cust" onchange="renderSales()" style="padding:8px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;"><option value="">All Customers</option></select>
+      <button class="btn btn-ghost btn-sm" onclick="clearSalesFilter()">Clear</button>
+      <button class="btn btn-ok btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Bill#</th><th>Date</th><th>Customer</th><th>City</th><th>Items</th><th>Total</th><th>Discount</th><th>Net</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="sh-tbody"></tbody>
+    </table></div>
+  </div>
+  <div id="sh-totals" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--text2)"></div>
+</div>
+
+<!-- ═══ PURCHASES ═══ -->
+<div class="section" id="sec-purchases">
+  <div class="ph">
+    <div><h1>🚛 Purchases (Inward)</h1><p>Record goods received from mills & suppliers</p></div>
+    <button class="btn btn-p" onclick="openMo('mo-purchase')">+ Add Purchase</button>
+  </div>
+  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="sc"><div class="sc-label">Total Purchased (Month)</div><div class="sc-value" id="pur-month">₹0</div></div>
+    <div class="sc"><div class="sc-label">Total Bills (Month)</div><div class="sc-value" id="pur-count">0</div></div>
+    <div class="sc"><div class="sc-label">Top Supplier</div><div class="sc-value" style="font-size:15px" id="pur-top">–</div></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Date</th><th>Supplier</th><th>Product</th><th>Qty</th><th>Rate</th><th>Total</th><th>Note</th></tr></thead>
+      <tbody id="pur-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ═══ PAYMENTS ═══ -->
+<div class="section" id="sec-payments">
+  <div class="ph">
+    <div><h1>💰 Payments & Credit</h1><p>Track collections and outstanding balances</p></div>
+    <button class="btn btn-p" onclick="openMo('mo-payment')">+ Record Payment</button>
+  </div>
+  <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="sc green"><div class="sc-label">Total Collected</div><div class="sc-value" id="pay-total-coll">₹0</div></div>
+    <div class="sc red"><div class="sc-label">Total Outstanding</div><div class="sc-value" id="pay-total-out">₹0</div></div>
+    <div class="sc"><div class="sc-label">Customers with Balance</div><div class="sc-value" id="pay-count-due">0</div></div>
+  </div>
+  <div id="overdue-alert"></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Customer</th><th>City</th><th>Total Sales</th><th>Paid</th><th>Balance</th><th>Last Sale</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="pay-tbody"></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>📜 Payment Log</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Mode</th><th>Note</th></tr></thead>
+      <tbody id="paylog-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ═══ REPORTS ═══ -->
+<div class="section" id="sec-reports">
+  <div class="ph">
+    <div><h1>📈 Reports & Analysis</h1><p>Business summary and profit insights</p></div>
+    <div class="ph-right">
+      <input type="date" id="r-from" onchange="renderReports()" style="padding:8px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;">
+      <span style="color:var(--text3)">→</span>
+      <input type="date" id="r-to" onchange="renderReports()" style="padding:8px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;">
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="sc orange"><div class="sc-label">Total Sales</div><div class="sc-value" id="r-total">₹0</div><div class="sc-sub" id="r-bills">0 bills</div></div>
+    <div class="sc green"><div class="sc-label">Collected</div><div class="sc-value" id="r-coll">₹0</div></div>
+    <div class="sc red"><div class="sc-label">Outstanding</div><div class="sc-value" id="r-out">₹0</div></div>
+    <div class="sc"><div class="sc-label">Purchases (Cost)</div><div class="sc-value" id="r-cost">₹0</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="card">
+      <div class="card-title"><span>🏆 Top Customers</span></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>City</th><th>Sales</th><th>Share</th></tr></thead><tbody id="r-topcust"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📦 Top Products Sold</span></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead><tbody id="r-topprod"></tbody></table></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>📅 Sales by Date</span></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Bills</th><th>Sales</th><th>Collected</th><th>Outstanding</th></tr></thead><tbody id="r-bydate"></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>🏙️ Sales by City</span></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>City</th><th>Customers</th><th>Bills</th><th>Total</th></tr></thead><tbody id="r-bycity"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ═══ SETTINGS ═══ -->
+<div class="section" id="sec-settings">
+  <div class="ph"><div><h1>⚙️ Settings</h1><p>Configure your business details</p></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="card">
+      <div class="card-title"><span>🏢 Business Information</span></div>
+      <div style="display:flex;flex-direction:column;gap:13px">
+        <div class="fg"><label>Business Name</label><input type="text" id="set-biz-name" placeholder="e.g. Sri Venkateshwara Traders"></div>
+        <div class="fg"><label>Owner Name</label><input type="text" id="set-owner" placeholder="e.g. Raju"></div>
+        <div class="fg"><label>Phone / WhatsApp</label><input type="text" id="set-phone" placeholder="9876543210"></div>
+        <div class="fg"><label>Address</label><textarea id="set-addr" placeholder="Full business address…"></textarea></div>
+        <div class="fg"><label>City</label><input type="text" id="set-city" placeholder="e.g. Bangalore"></div>
+        <div class="fg"><label>GST Number (optional)</label><input type="text" id="set-gst" placeholder="GST number if applicable"></div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1.5px solid var(--border)">
+          <div style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px">
+            🔗 Google Sheets Integration
+            <span id="gs-dot" style="width:10px;height:10px;border-radius:50%;background:#ccc;display:inline-block;margin-left:4px" title="Not connected"></span>
+          </div>
+          <div style="background:var(--info-bg);border:1px solid #B0CCF0;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:12.5px;color:var(--info);line-height:1.7">
+            <strong>How to connect in 5 steps:</strong><br>
+            1. Click "Download Apps Script" below<br>
+            2. Go to <a href="https://script.google.com" target="_blank" style="color:var(--primary);font-weight:700">script.google.com</a> → New Project → paste the code<br>
+            3. Click <strong>Deploy → New Deployment → Web App</strong><br>
+            4. Set "Who has access" to <strong>Anyone</strong> → Deploy<br>
+            5. Copy the URL → paste below → click Connect
+          </div>
+          <button class="btn btn-s btn-sm" onclick="downloadAppsScript()" style="margin-bottom:10px">⬇ Download Apps Script Code</button>
+          <div class="fg" style="margin-bottom:10px"><label>Apps Script Web App URL</label>
+            <input type="text" id="set-gs-url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ok btn-sm" onclick="testGS()">🔌 Test Connection</button>
+            <button class="btn btn-s btn-sm" onclick="setupGS()">🏗️ Setup Sheets</button>
+            <button class="btn btn-p btn-sm" onclick="syncAllGS()">☁️ Sync All Data</button>
+          </div>
+          <div id="gs-msg" style="margin-top:10px;font-size:13px;min-height:20px"></div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-p" onclick="saveSettings()">💾 Save Settings</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🗄️ Data Management</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-ok" onclick="exportData()">⬇ Export All Data (JSON)</button>
+        <button class="btn btn-s" onclick="document.getElementById('import-file').click()">⬆ Import Data (JSON)</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+        <hr style="border:none;border-top:1px solid var(--border);margin:6px 0">
+        <div style="font-size:12.5px;color:var(--text3);background:var(--warn-bg);padding:12px;border-radius:9px;border:1px solid #D4B060">
+          ⚠️ <strong>Danger Zone</strong><br>Below action will delete all data permanently.
+        </div>
+        <button class="btn btn-err" onclick="resetAll()">🗑️ Reset All Data</button>
+      </div>
+      <div class="card-title" style="margin-top:20px"><span>📊 App Statistics</span></div>
+      <div id="app-stats" style="display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--text2)"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Customer Modal -->
+<div class="mo" id="mo-customer">
+<div class="mo-box">
+  <button class="mo-close" onclick="closeMo('mo-customer')">✕</button>
+  <h2 id="cust-mo-title">Add Customer</h2>
+  <input type="hidden" id="cm-id">
+  <div class="form-grid">
+    <div class="fg"><label>Shop / Customer Name *</label><input id="cm-name" placeholder="Suresh Stores"></div>
+    <div class="fg"><label>City *</label><input id="cm-city" placeholder="Bangalore"></div>
+    <div class="fg"><label>Phone / WhatsApp</label><input id="cm-phone" placeholder="9876543210"></div>
+    <div class="fg"><label>Type</label><select id="cm-type"><option>Kirana Shop</option><option>Mini Supermarket</option><option>Sweet Shop</option><option>Bakery</option><option>Hotel / Restaurant</option><option>Wholesale</option><option>Other</option></select></div>
+  </div>
+  <div class="fg" style="margin-top:12px"><label>Address</label><textarea id="cm-addr" placeholder="Full address…"></textarea></div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeMo('mo-customer')">Cancel</button>
+    <button class="btn btn-p" onclick="saveCustomer()">Save Customer</button>
+  </div>
+</div></div>
+
+<!-- Product Modal -->
+<div class="mo" id="mo-product">
+<div class="mo-box">
+  <button class="mo-close" onclick="closeMo('mo-product')">✕</button>
+  <h2 id="prod-mo-title">Add Product</h2>
+  <input type="hidden" id="pm-id">
+  <div class="form-grid">
+    <div class="fg"><label>Product Name *</label><input id="pm-name" placeholder="Rice 25kg Bag"></div>
+    <div class="fg"><label>Category</label><select id="pm-cat"><option>Rice</option><option>Dal / Pulses</option><option>Sugar</option><option>Flour</option><option>Oil</option><option>Spices</option><option>Salt</option><option>Other</option></select></div>
+    <div class="fg"><label>Unit</label><select id="pm-unit"><option>Bag</option><option>Kg</option><option>Packet</option><option>Tin</option><option>Box</option><option>Piece</option><option>Litre</option></select></div>
+    <div class="fg"><label>Reference Price (₹)</label><input type="number" id="pm-ref" placeholder="2200"></div>
+    <div class="fg"><label>Min Stock Alert (qty)</label><input type="number" id="pm-min" placeholder="5" value="5"></div>
+    <div class="fg"><label>Opening Stock (qty)</label><input type="number" id="pm-stock" placeholder="0" value="0"></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeMo('mo-product')">Cancel</button>
+    <button class="btn btn-p" onclick="saveProduct()">Save Product</button>
+  </div>
+</div></div>
+
+<!-- Payment Modal -->
+<div class="mo" id="mo-payment">
+<div class="mo-box">
+  <button class="mo-close" onclick="closeMo('mo-payment')">✕</button>
+  <h2>Record Payment Received</h2>
+  <div class="fg" style="margin-bottom:13px"><label>Customer *</label><select id="pay-cust"><option value="">-- Select Customer --</option></select></div>
+  <div id="pay-balance-info" style="font-size:13px;color:var(--text2);background:var(--bg);padding:10px 14px;border-radius:9px;margin-bottom:13px;display:none"></div>
+  <div class="form-grid">
+    <div class="fg"><label>Amount Received (₹) *</label><input type="number" id="pay-amt" placeholder="5000"></div>
+    <div class="fg"><label>Date *</label><input type="date" id="pay-date"></div>
+  </div>
+  <div class="form-grid" style="margin-top:12px">
+    <div class="fg"><label>Payment Mode</label><select id="pay-mode"><option>Cash</option><option>UPI / GPay</option><option>Cheque</option><option>Bank Transfer</option><option>Other</option></select></div>
+    <div class="fg"><label>Note</label><input id="pay-note" placeholder="Optional note…"></div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeMo('mo-payment')">Cancel</button>
+    <button class="btn btn-p" onclick="savePayment()">Save Payment</button>
+  </div>
+</div></div>
+
+<!-- Purchase Modal -->
+<div class="mo" id="mo-purchase">
+<div class="mo-box">
+  <button class="mo-close" onclick="closeMo('mo-purchase')">✕</button>
+  <h2>Add Purchase / Inward</h2>
+  <div class="form-grid">
+    <div class="fg"><label>Supplier Name *</label><input id="pur-supplier" placeholder="Lakshmi Rice Mill"></div>
+    <div class="fg"><label>Date *</label><input type="date" id="pur-date"></div>
+    <div class="fg"><label>Product *</label><select id="pur-prod"><option value="">-- Select Product --</option></select></div>
+    <div class="fg"><label>Quantity *</label><input type="number" id="pur-qty" placeholder="50"></div>
+    <div class="fg"><label>Rate per Unit (₹)</label><input type="number" id="pur-rate" placeholder="2100"></div>
+    <div class="fg"><label>Total Amount (₹)</label><input type="number" id="pur-total" placeholder="auto"></div>
+  </div>
+  <div class="fg" style="margin-top:12px"><label>Note</label><input id="pur-note" placeholder="Optional note…"></div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeMo('mo-purchase')">Cancel</button>
+    <button class="btn btn-p" onclick="savePurchase()">Save Purchase</button>
+  </div>
+</div></div>
+
+<!-- Stock Adj Modal -->
+<div class="mo" id="mo-stock-adj">
+<div class="mo-box">
+  <button class="mo-close" onclick="closeMo('mo-stock-adj')">✕</button>
+  <h2>Adjust Stock</h2>
+  <div class="fg" style="margin-bottom:13px"><label>Product *</label><select id="sa-prod"><option value="">-- Select --</option></select></div>
+  <div class="form-grid">
+    <div class="fg"><label>Adjustment Type</label><select id="sa-type"><option value="add">➕ Add to Stock</option><option value="remove">➖ Remove from Stock</option><option value="set">🔄 Set Exact Stock</option></select></div>
+    <div class="fg"><label>Quantity *</label><input type="number" id="sa-qty" placeholder="10"></div>
+  </div>
+  <div class="fg" style="margin-top:12px"><label>Reason / Note</label><input id="sa-note" placeholder="e.g. damage, correction…"></div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeMo('mo-stock-adj')">Cancel</button>
+    <button class="btn btn-p" onclick="saveStockAdj()">Save Adjustment</button>
+  </div>
+</div></div>
+
+<!-- Bill View Modal -->
+<div class="mo" id="mo-bill">
+<div class="mo-box mo-xl">
+  <button class="mo-close no-print" onclick="closeMo('mo-bill')">✕</button>
+  <div id="bill-view"></div>
+  <div class="form-actions no-print">
+    <button class="btn btn-ghost" onclick="closeMo('mo-bill')">Close</button>
+    <button class="btn btn-wa" id="bill-wa-btn">📱 WhatsApp</button>
+    <button class="btn btn-s" onclick="window.print()">🖨️ Print</button>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA STORE
+// ═══════════════════════════════════════
+let DB = {customers:[],products:[],prices:[],sales:[],payments:[],purchases:[],stockLog:[],settings:{bizName:'',owner:'',phone:'',address:'',city:'',gst:''}};
+
+const save = () => localStorage.setItem('sb2_db', JSON.stringify(DB));
+const load = () => { const r=localStorage.getItem('sb2_db'); if(r){DB=JSON.parse(r);}else{seedData();} };
+
+function seedData() {
+  DB.settings = {bizName:'MVK Traders', owner:'Raju', phone:'', address:'', city:'', gst:''};
+  DB.customers = [
+    {id:'C001',name:'Suresh Stores',city:'Bangalore',phone:'9876543210',type:'Kirana Shop',address:'BTM Layout'},
+    {id:'C002',name:'Ramesh Kirana',city:'Kolar',phone:'9123456780',type:'Kirana Shop',address:'Main Road'},
+    {id:'C003',name:'Lakshmi Mart',city:'Hosur',phone:'9012345678',type:'Mini Supermarket',address:'Hosur Main'},
+    {id:'C004',name:'Sri Ganesh Shop',city:'Chennai',phone:'8765432109',type:'Kirana Shop',address:'T Nagar'},
+    {id:'C005',name:'Balaji Traders',city:'Vellore',phone:'8912345670',type:'Mini Supermarket',address:'Katpadi'},
+    {id:'C006',name:'Sai Stores',city:'Tirupati',phone:'9345678901',type:'Kirana Shop',address:'Bypass Road'},
+    {id:'C007',name:'Anil Sweet House',city:'Mysore',phone:'9456789012',type:'Sweet Shop',address:'Chamundi Rd'},
+    {id:'C008',name:'Kumar Mart',city:'Salem',phone:'9567890123',type:'Mini Supermarket',address:'Fairlands'},
+    {id:'C009',name:'Raja Stores',city:'Erode',phone:'9678901234',type:'Kirana Shop',address:'Brough Road'},
+    {id:'C010',name:'Vinayaka Bakery',city:'Coimbatore',phone:'9789012345',type:'Bakery',address:'RS Puram'}
+  ];
+  DB.products = [
+    {id:'P001',name:'Rice 25kg',category:'Rice',unit:'Bag',refprice:2200,minStock:10,openingStock:80},
+    {id:'P002',name:'Rice 50kg',category:'Rice',unit:'Bag',refprice:4200,minStock:5,openingStock:40},
+    {id:'P003',name:'Sugar 50kg',category:'Sugar',unit:'Bag',refprice:2100,minStock:15,openingStock:60},
+    {id:'P004',name:'Moong Dal 25kg',category:'Dal / Pulses',unit:'Bag',refprice:3500,minStock:8,openingStock:30},
+    {id:'P005',name:'Toor Dal 25kg',category:'Dal / Pulses',unit:'Bag',refprice:3800,minStock:8,openingStock:25},
+    {id:'P006',name:'Besan 25kg',category:'Flour',unit:'Bag',refprice:2800,minStock:6,openingStock:20},
+    {id:'P007',name:'Ragi Flour 25kg',category:'Flour',unit:'Bag',refprice:1800,minStock:5,openingStock:15},
+    {id:'P008',name:'Wheat Flour 50kg',category:'Flour',unit:'Bag',refprice:2500,minStock:10,openingStock:35},
+    {id:'P009',name:'Sunflower Oil 15L',category:'Oil',unit:'Tin',refprice:2400,minStock:5,openingStock:18},
+    {id:'P010',name:'Salt Bag 50kg',category:'Salt',unit:'Bag',refprice:600,minStock:20,openingStock:50}
+  ];
+  const today=todayStr(),y1=dShift(today,-1),y2=dShift(today,-2),y3=dShift(today,-3);
+  const base=[2200,4300,2100,3500,3850,2800,1800,2500,2400,600];
+  DB.products.forEach((p,i)=>{
+    [y3,y2,y1,today].forEach((d,j)=>{
+      DB.prices.push({date:d,productId:p.id,price:base[i]+Math.round((Math.random()-.5)*250)});
+    });
+  });
+  // seed purchases
+  const suppliers=['Lakshmi Rice Mill','Rajeshwari Dal Traders','National Sugar Co','Golden Grain Mills'];
+  DB.purchases.push({id:uid('PUR'),date:y3,supplier:suppliers[0],productId:'P001',qty:100,rate:2000,total:200000,note:'Stock refill'});
+  DB.purchases.push({id:uid('PUR'),date:y2,supplier:suppliers[1],productId:'P004',qty:40,rate:3200,total:128000,note:''});
+  DB.purchases.push({id:uid('PUR'),date:y1,supplier:suppliers[0],productId:'P002',qty:60,rate:4000,total:240000,note:'Weekly stock'});
+  DB.purchases.push({id:uid('PUR'),date:today,supplier:suppliers[2],productId:'P003',qty:80,rate:1900,total:152000,note:''});
+  // seed sales
+  const salesSeed=[
+    {c:'C001',items:[{p:'P001',q:10},{p:'P006',q:3}],date:y2},
+    {c:'C002',items:[{p:'P004',q:5}],date:y2},
+    {c:'C003',items:[{p:'P003',q:8},{p:'P010',q:4}],date:y1},
+    {c:'C005',items:[{p:'P002',q:4}],date:y1},
+    {c:'C001',items:[{p:'P001',q:15},{p:'P008',q:5}],date:y1},
+    {c:'C007',items:[{p:'P005',q:6}],date:today},
+    {c:'C009',items:[{p:'P001',q:12},{p:'P003',q:4}],date:today},
+    {c:'C004',items:[{p:'P008',q:7},{p:'P009',q:2}],date:today},
+    {c:'C006',items:[{p:'P007',q:8}],date:y3},
+    {c:'C010',items:[{p:'P006',q:5},{p:'P002',q:2}],date:y3}
+  ];
+  let bNo=1;
+  salesSeed.forEach(s=>{
+    const items=s.items.map(it=>{
+      const pr=getPriceForDate(it.p,s.date)||getProduct(it.p).refprice;
+      return{productId:it.p,qty:it.q,price:pr,total:it.q*pr};
+    });
+    const gt=items.reduce((a,i)=>a+i.total,0);
+    DB.sales.push({id:uid('S'),billNo:bNo++,date:s.date,customerId:s.c,items,discount:0,grandTotal:gt,note:''});
+  });
+  // seed payments
+  DB.payments.push({id:uid('PAY'),customerId:'C001',amount:60000,date:y1,mode:'Cash',note:'Partial payment'});
+  DB.payments.push({id:uid('PAY'),customerId:'C003',amount:25000,date:today,mode:'UPI / GPay',note:''});
+  DB.payments.push({id:uid('PAY'),customerId:'C009',amount:40000,date:today,mode:'Cash',note:''});
+  save();
+}
+
+// ═══════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════
+const todayStr=()=>new Date().toISOString().split('T')[0];
+function dShift(d,n){const dt=new Date(d);dt.setDate(dt.getDate()+n);return dt.toISOString().split('T')[0];}
+const fmt=n=>'₹'+Number(n).toLocaleString('en-IN');
+const fmtD=d=>{if(!d)return'–';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`;};
+const uid=p=>p+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+const getC=id=>DB.customers.find(c=>c.id===id)||{name:'Unknown',city:'–',phone:''};
+const getP=id=>DB.products.find(p=>p.id===id)||{name:'Unknown',unit:'–',refprice:0,minStock:0};
+function getPriceForDate(pid,date){const e=DB.prices.filter(p=>p.productId===pid&&p.date===date);return e.length?e[e.length-1].price:null;}
+function getLatestPrice(pid){const e=DB.prices.filter(p=>p.productId===pid).sort((a,b)=>b.date.localeCompare(a.date));return e.length?e[0].price:getP(pid).refprice||0;}
+function getCustBalance(cid){
+  const s=DB.sales.filter(x=>x.customerId===cid).reduce((a,x)=>a+x.grandTotal,0);
+  const p=DB.payments.filter(x=>x.customerId===cid).reduce((a,x)=>a+x.amount,0);
+  return s-p;
+}
+function getStock(pid){
+  const op=getP(pid).openingStock||0;
+  const pur=DB.purchases.filter(x=>x.productId===pid).reduce((a,x)=>a+Number(x.qty),0);
+  const sold=DB.sales.reduce((a,s)=>{
+    return a+(s.items||[]).filter(i=>i.productId===pid).reduce((b,i)=>b+Number(i.qty),0);
+  },0);
+  const adj=DB.stockLog.filter(x=>x.productId===pid&&x.type==='adj_add').reduce((a,x)=>a+Number(x.qty),0)
+           -DB.stockLog.filter(x=>x.productId===pid&&x.type==='adj_remove').reduce((a,x)=>a+Number(x.qty),0);
+  const setLog=DB.stockLog.filter(x=>x.productId===pid&&x.type==='adj_set').sort((a,b)=>b.date.localeCompare(a.date));
+  if(setLog.length){
+    const after=DB.stockLog.filter(x=>x.productId===pid&&x.date>=setLog[0].date&&x.type!=='adj_set');
+    return Number(setLog[0].qty)+after.filter(x=>x.type==='adj_add').reduce((a,x)=>a+Number(x.qty),0)-after.filter(x=>x.type==='adj_remove').reduce((a,x)=>a+Number(x.qty),0)
+           -DB.sales.filter(x=>x.date>=setLog[0].date).reduce((a,s)=>{return a+(s.items||[]).filter(i=>i.productId===pid).reduce((b,i)=>b+Number(i.qty),0);},0);
+  }
+  return op+pur+adj-sold;
+}
+
+function toast(msg,isErr=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=isErr?'show err':'show';
+  setTimeout(()=>t.className='',2800);
+}
+function openMo(id){document.getElementById(id).classList.add('open');populateMoDropdowns();}
+function closeMo(id){document.getElementById(id).classList.remove('open');}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+const TITLES={dashboard:'Dashboard',customers:'Customers',products:'Products',prices:'Daily Prices',stock:'Stock / Godown',newsale:'New Sale / Bill',sales:'Sales History',purchases:'Purchases (Inward)',payments:'Payments & Credit',reports:'Reports & Analysis',settings:'Settings'};
+let currentSection='dashboard';
+
+function nav(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('tb-title').textContent=TITLES[id]||id;
+  currentSection=id;
+  if(id==='dashboard')renderDashboard();
+  else if(id==='customers')renderCustomers();
+  else if(id==='products')renderProducts();
+  else if(id==='prices')renderPricesTable();
+  else if(id==='stock')renderStock();
+  else if(id==='newsale')initNewSale();
+  else if(id==='sales')renderSales();
+  else if(id==='purchases')renderPurchases();
+  else if(id==='payments')renderPayments();
+  else if(id==='reports')renderReports();
+  else if(id==='settings')loadSettings();
+  if(window.innerWidth<960){document.getElementById('sidebar').classList.remove('open');}
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+function renderDashboard(){
+  const today=todayStr();
+  const todaySales=DB.sales.filter(s=>s.date===today);
+  const todayAmt=todaySales.reduce((a,s)=>a+s.grandTotal,0);
+  document.getElementById('d-sales').textContent=fmt(todayAmt);
+  document.getElementById('d-bills').textContent=todaySales.length+' bills today';
+  const outstanding=DB.customers.reduce((a,c)=>a+Math.max(0,getCustBalance(c.id)),0);
+  const pendShops=DB.customers.filter(c=>getCustBalance(c.id)>0).length;
+  document.getElementById('d-out').textContent=fmt(outstanding);
+  document.getElementById('d-out-shops').textContent=pendShops+' shops pending';
+  const monthStart=today.slice(0,7)+'-01';
+  const monthColl=DB.payments.filter(p=>p.date>=monthStart).reduce((a,p)=>a+p.amount,0);
+  document.getElementById('d-coll').textContent=fmt(monthColl);
+  document.getElementById('d-prods').textContent=DB.products.length;
+  document.getElementById('d-cust-count').textContent=DB.customers.length+' customers';
+  updatePayBadge();
+
+  // 7-day bar chart
+  const days=7;const labels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dayData=[];
+  let maxAmt=0;
+  for(let i=days-1;i>=0;i--){
+    const d=dShift(today,-i);
+    const amt=DB.sales.filter(s=>s.date===d).reduce((a,s)=>a+s.grandTotal,0);
+    const dt=new Date(d);
+    dayData.push({label:labels[dt.getDay()],amt,isToday:i===0,d});
+    if(amt>maxAmt)maxAmt=amt;
+  }
+  const chartEl=document.getElementById('d-chart');
+  chartEl.innerHTML=dayData.map(d=>{
+    const pct=maxAmt?Math.max(8,(d.amt/maxAmt)*100):8;
+    return`<div class="bar-col">
+      <div class="bar-val">${d.amt?'₹'+Math.round(d.amt/1000)+'k':''}</div>
+      <div class="bar-inner${d.isToday?' today':''}" style="height:${pct}%"></div>
+      <div class="bar-lbl">${d.label}${d.isToday?' •':''}</div>
+    </div>`;
+  }).join('');
+
+  // Recent bills
+  const recent=[...DB.sales].sort((a,b)=>b.date.localeCompare(a.date)||b.billNo-a.billNo).slice(0,6);
+  document.getElementById('d-recent').innerHTML=recent.map(s=>{
+    const bal=getCustBalance(s.customerId);
+    const st=bal<=0?'<span class="badge b-ok">Paid</span>':'<span class="badge b-warn">Pending</span>';
+    return`<tr><td><strong>#${s.billNo}</strong></td><td>${getC(s.customerId).name}</td><td>${fmt(s.grandTotal)}</td><td>${fmtD(s.date)}</td><td>${st}</td></tr>`;
+  }).join('')||'<tr><td colspan="5"><div class="empty"><p>No sales yet</p></div></td></tr>';
+
+  // Pending
+  const pend=DB.customers.map(c=>({c,bal:getCustBalance(c.id),lastSale:DB.sales.filter(s=>s.customerId===c.id).sort((a,b)=>b.date.localeCompare(a.date))[0]})).filter(x=>x.bal>0).sort((a,b)=>b.bal-a.bal).slice(0,6);
+  document.getElementById('d-pending').innerHTML=pend.map(x=>{
+    const days_old=x.lastSale?Math.round((new Date()-new Date(x.lastSale.date))/(86400000)):0;
+    const cls=days_old>14?'b-err':days_old>7?'b-warn':'b-neu';
+    return`<tr><td><strong>${x.c.name}</strong><br><span style="font-size:11px;color:var(--text3)">${x.c.city}</span></td><td style="color:var(--err);font-weight:800">${fmt(x.bal)}</td><td><span class="badge ${cls}">${days_old}d</span></td></tr>`;
+  }).join('')||'<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--ok);font-weight:700">✅ All clear!</td></tr>';
+
+  // Price board
+  document.getElementById('d-priceboard').innerHTML=DB.products.map(p=>{
+    const tp=getPriceForDate(p.id,today),yp=getPriceForDate(p.id,dShift(today,-1));
+    let ch='–';
+    if(tp&&yp){const d=tp-yp;ch=d>0?`<span class="badge b-err">▲${fmt(d)}</span>`:d<0?`<span class="badge b-ok">▼${fmt(Math.abs(d))}</span>`:'<span class="badge b-neu">—</span>';}
+    const st=getStock(p.id);const minSt=p.minStock||5;
+    const stBadge=st<=0?'<span class="badge b-err">Out</span>':st<=minSt?`<span class="badge b-warn">${st}</span>`:`<span class="badge b-ok">${st}</span>`;
+    return`<tr><td><strong>${p.name}</strong></td><td>${p.unit}</td><td>${tp?fmt(tp):'<span class="badge b-warn">Not set</span>'}</td><td>${yp?fmt(yp):'–'}</td><td>${ch}</td><td>${stBadge}</td></tr>`;
+  }).join('');
+}
+
+function updatePayBadge(){
+  const n=DB.customers.filter(c=>getCustBalance(c.id)>0).length;
+  const b=document.getElementById('pay-badge');
+  b.textContent=n;b.style.display=n?'inline-block':'none';
+}
+
+// ═══════════════════════════════════════
+// CUSTOMERS
+// ═══════════════════════════════════════
+function renderCustomers(){
+  const search=(document.getElementById('c-search').value||'').toLowerCase();
+  const cityF=document.getElementById('c-city-filter').value;
+  // populate city filter
+  const cities=[...new Set(DB.customers.map(c=>c.city))].sort();
+  const cf=document.getElementById('c-city-filter');
+  const curCity=cf.value;
+  cf.innerHTML='<option value="">All Cities</option>'+cities.map(c=>`<option${c===curCity?' selected':''}>${c}</option>`).join('');
+  let list=DB.customers.filter(c=>{
+    const m=!search||(c.name+c.city+c.phone).toLowerCase().includes(search);
+    const ci=!cityF||c.city===cityF;
+    return m&&ci;
+  });
+  const tbody=document.getElementById('c-tbody');
+  tbody.innerHTML=list.map(c=>{
+    const ts=DB.sales.filter(s=>s.customerId===c.id).reduce((a,s)=>a+s.grandTotal,0);
+    const bal=getCustBalance(c.id);
+    const init=c.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const balCell=bal>0?`<strong style="color:var(--err)">${fmt(bal)}</strong>`:bal<0?`<span style="color:var(--ok)">Advance: ${fmt(-bal)}</span>`:'<span style="color:var(--ok)">Clear</span>';
+    const st=bal>0?'<span class="badge b-warn">Due</span>':'<span class="badge b-ok">Clear</span>';
+    return`<tr>
+      <td><div class="av">${init}</div></td>
+      <td><strong>${c.name}</strong><br><span style="font-size:11px;color:var(--text3)">${c.address||''}</span></td>
+      <td><span class="badge b-neu">${c.type}</span></td>
+      <td>${c.city}</td>
+      <td>${c.phone||'–'}</td>
+      <td>${fmt(ts)}</td>
+      <td>${balCell}</td>
+      <td>${st}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-s btn-sm" onclick="editCustomer('${c.id}')">Edit</button>
+        <button class="btn btn-err btn-sm" onclick="deleteCustomer('${c.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="9"><div class="empty"><div class="ei">🏪</div><h3>No customers found</h3></div></td></tr>';
+}
+
+function openCustModal(){
+  document.getElementById('cust-mo-title').textContent='Add Customer';
+  ['cm-id','cm-name','cm-city','cm-phone','cm-addr'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cm-type').value='Kirana Shop';
+  openMo('mo-customer');
+}
+function editCustomer(id){
+  const c=getC(id);
+  document.getElementById('cust-mo-title').textContent='Edit Customer';
+  document.getElementById('cm-id').value=c.id;
+  document.getElementById('cm-name').value=c.name;
+  document.getElementById('cm-city').value=c.city;
+  document.getElementById('cm-phone').value=c.phone||'';
+  document.getElementById('cm-type').value=c.type||'Kirana Shop';
+  document.getElementById('cm-addr').value=c.address||'';
+  openMo('mo-customer');
+}
+function saveCustomer(){
+  const id=document.getElementById('cm-id').value;
+  const name=document.getElementById('cm-name').value.trim();
+  const city=document.getElementById('cm-city').value.trim();
+  if(!name||!city){toast('⚠️ Name and City required',true);return;}
+  const obj={id:id||uid('C'),name,city,phone:document.getElementById('cm-phone').value.trim(),type:document.getElementById('cm-type').value,address:document.getElementById('cm-addr').value.trim()};
+  if(id){const i=DB.customers.findIndex(c=>c.id===id);DB.customers[i]=obj;}else{DB.customers.push(obj);}
+  save();closeMo('mo-customer');renderCustomers();populateDropdowns();toast('✅ Customer saved!');
+}
+function deleteCustomer(id){
+  if(!confirm('Delete customer? Sales history remains.'))return;
+  DB.customers=DB.customers.filter(c=>c.id!==id);
+  save();renderCustomers();populateDropdowns();toast('🗑️ Deleted');
+}
+
+// ═══════════════════════════════════════
+// PRODUCTS
+// ═══════════════════════════════════════
+const CAT_COLORS={'Rice':['#E6F5EE','#1E7A50'],'Dal / Pulses':['#FDF6DC','#7A5500'],'Sugar':['#E4EEF9','#1558A0'],'Flour':['#FDF6DC','#7A5000'],'Oil':['#FDECEA','#8A2A1A'],'Spices':['#FBEAF0','#8B2A4A'],'Salt':['#F1EFE8','#5F5E5A'],'Other':['#F0E8DE','#7A5A42']};
+function renderProducts(){
+  const catF=document.getElementById('p-cat-filter').value;
+  const list=catF?DB.products.filter(p=>p.category===catF):DB.products;
+  const g=document.getElementById('prod-grid');
+  if(!list.length){g.innerHTML='<div class="empty"><div class="ei">📦</div><h3>No products</h3></div>';return;}
+  g.innerHTML=list.map(p=>{
+    const lp=getLatestPrice(p.id);const st=getStock(p.id);const minSt=p.minStock||5;
+    const [cbg,ctx]=CAT_COLORS[p.category]||['#F0E8DE','#7A5A42'];
+    const stColor=st<=0?'var(--err)':st<=minSt?'var(--warn)':'var(--ok)';
+    return`<div class="card" style="padding:16px;cursor:default;transition:box-shadow .18s" onmouseenter="this.style.boxShadow='0 4px 20px rgba(0,0,0,0.09)'" onmouseleave="this.style.boxShadow=''">
+      <div style="background:${cbg};color:${ctx};font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:20px;display:inline-block;margin-bottom:10px">${p.category}</div>
+      <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:14px;margin-bottom:2px">${p.name}</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">per ${p.unit}</div>
+      <div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;color:var(--primary)">₹${lp.toLocaleString('en-IN')}</div>
+      <div style="font-size:10.5px;color:var(--text3);margin-bottom:10px">latest price</div>
+      <div style="font-size:12px;color:${stColor};font-weight:700;margin-bottom:12px">Stock: ${st} ${p.unit}s${st<=minSt&&st>0?' ⚠️':st<=0?' ❌':''}</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-s btn-sm" onclick="editProduct('${p.id}')">Edit</button>
+        <button class="btn btn-err btn-sm" onclick="deleteProduct('${p.id}')">Del</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function openProdModal(){
+  document.getElementById('prod-mo-title').textContent='Add Product';
+  ['pm-id','pm-name','pm-ref'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('pm-min').value='5';document.getElementById('pm-stock').value='0';
+  openMo('mo-product');
+}
+function editProduct(id){
+  const p=getP(id);
+  document.getElementById('prod-mo-title').textContent='Edit Product';
+  document.getElementById('pm-id').value=p.id;
+  document.getElementById('pm-name').value=p.name;
+  document.getElementById('pm-cat').value=p.category;
+  document.getElementById('pm-unit').value=p.unit;
+  document.getElementById('pm-ref').value=p.refprice;
+  document.getElementById('pm-min').value=p.minStock||5;
+  document.getElementById('pm-stock').value=p.openingStock||0;
+  openMo('mo-product');
+}
+function saveProduct(){
+  const id=document.getElementById('pm-id').value;
+  const name=document.getElementById('pm-name').value.trim();
+  if(!name){toast('⚠️ Product name required',true);return;}
+  const obj={id:id||uid('P'),name,category:document.getElementById('pm-cat').value,unit:document.getElementById('pm-unit').value,refprice:Number(document.getElementById('pm-ref').value)||0,minStock:Number(document.getElementById('pm-min').value)||5,openingStock:Number(document.getElementById('pm-stock').value)||0};
+  if(id){const i=DB.products.findIndex(p=>p.id===id);DB.products[i]=obj;}else{DB.products.push(obj);}
+  save();closeMo('mo-product');renderProducts();toast('✅ Product saved!');
+}
+function deleteProduct(id){
+  if(!confirm('Delete product?'))return;
+  DB.products=DB.products.filter(p=>p.id!==id);save();renderProducts();toast('🗑️ Deleted');
+}
+
+// ═══════════════════════════════════════
+// DAILY PRICES
+// ═══════════════════════════════════════
+function renderPricesTable(){
+  const d=document.getElementById('price-date').value||todayStr();
+  document.getElementById('price-date').value=d;
+  const tbody=document.getElementById('price-tbody');
+  tbody.innerHTML=DB.products.map(p=>{
+    const cur=getPriceForDate(p.id,d);
+    const prev=DB.prices.filter(x=>x.productId===p.id&&x.date<d).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    let ch='–';
+    if(cur&&prev){const diff=cur-prev.price;ch=diff>0?`<span class="badge b-err">▲${fmt(diff)}</span>`:diff<0?`<span class="badge b-ok">▼${fmt(Math.abs(diff))}</span>`:'<span class="badge b-neu">No change</span>';}
+    return`<tr>
+      <td><strong>${p.name}</strong></td>
+      <td><span class="badge b-neu">${p.category}</span></td>
+      <td>${p.unit}</td>
+      <td>${prev?fmt(prev.price):'–'}</td>
+      <td><input type="number" class="sir-inp" id="pi-${p.id}" value="${cur||''}" placeholder="${prev?prev.price:p.refprice}" style="width:130px"></td>
+      <td>${ch}</td>
+    </tr>`;
+  }).join('');
+  // history
+  const hist=[...DB.prices].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+  document.getElementById('price-hist-tbody').innerHTML=hist.map(x=>`<tr><td>${fmtD(x.date)}</td><td>${getP(x.productId).name}</td><td>${fmt(x.price)}</td></tr>`).join('');
+}
+
+function saveAllPrices(){
+  const d=document.getElementById('price-date').value||todayStr();
+  let saved=0;
+  DB.products.forEach(p=>{
+    const inp=document.getElementById('pi-'+p.id);
+    if(inp&&inp.value){
+      DB.prices=DB.prices.filter(x=>!(x.productId===p.id&&x.date===d));
+      DB.prices.push({date:d,productId:p.id,price:Number(inp.value)});
+      saved++;
+    }
+  });
+  save();toast(`✅ ${saved} prices saved for ${fmtD(d)}`);renderPricesTable();
+}
+
+// ═══════════════════════════════════════
+// STOCK
+// ═══════════════════════════════════════
+function renderStock(){
+  const alerts=DB.products.filter(p=>{const s=getStock(p.id);return s<=(p.minStock||5);});
+  document.getElementById('stock-alert-box').innerHTML=alerts.length?`<div class="sec-alert warn">⚠️ ${alerts.length} product(s) running low on stock: <strong>${alerts.map(p=>p.name).join(', ')}</strong></div>`:'';
+  document.getElementById('stock-tbody').innerHTML=DB.products.map(p=>{
+    const op=p.openingStock||0;
+    const pur=DB.purchases.filter(x=>x.productId===p.id).reduce((a,x)=>a+Number(x.qty),0);
+    const sold=DB.sales.reduce((a,s)=>a+(s.items||[]).filter(i=>i.productId===p.id).reduce((b,i)=>b+Number(i.qty),0),0);
+    const cur=getStock(p.id);const min=p.minStock||5;
+    const stBadge=cur<=0?'<span class="badge b-err">❌ Out of Stock</span>':cur<=min?`<span class="badge b-warn">⚠️ Low (${cur})</span>`:`<span class="badge b-ok">✅ Good (${cur})</span>`;
+    return`<tr>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.unit}</td>
+      <td>${op}</td>
+      <td style="color:var(--ok)">${pur}</td>
+      <td style="color:var(--err)">${sold}</td>
+      <td><strong style="font-size:15px">${cur}</strong></td>
+      <td>${stBadge}</td>
+    </tr>`;
+  }).join('');
+  // log
+  const logAll=[...DB.stockLog].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+  document.getElementById('stock-log-tbody').innerHTML=logAll.map(x=>{
+    const type=x.type==='adj_add'?'<span class="badge b-ok">➕ Added</span>':x.type==='adj_remove'?'<span class="badge b-err">➖ Removed</span>':'<span class="badge b-info">🔄 Set</span>';
+    return`<tr><td>${fmtD(x.date)}</td><td>${getP(x.productId).name}</td><td>${type}</td><td>${x.qty}</td><td>${x.note||'–'}</td></tr>`;
+  }).join('')||'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">No adjustments yet</td></tr>';
+}
+
+function saveStockAdj(){
+  const pid=document.getElementById('sa-prod').value;
+  const type=document.getElementById('sa-type').value;
+  const qty=Number(document.getElementById('sa-qty').value);
+  const note=document.getElementById('sa-note').value;
+  if(!pid){toast('⚠️ Select product',true);return;}
+  if(!qty||qty<=0){toast('⚠️ Enter valid quantity',true);return;}
+  DB.stockLog.push({id:uid('SL'),date:todayStr(),productId:pid,type:'adj_'+type,qty,note});
+  save();closeMo('mo-stock-adj');renderStock();toast('✅ Stock adjusted');
+}
+
+// ═══════════════════════════════════════
+// NEW SALE
+// ═══════════════════════════════════════
+let saleRows=[{productId:'',qty:1,price:0}];
+
+function initNewSale(){
+  document.getElementById('s-date').value=todayStr();
+  document.getElementById('s-discount').value='0';
+  document.getElementById('s-note').value='';
+  if(DB.customers.length){
+    const sel=document.getElementById('s-cust');
+    if(!sel.value)sel.innerHTML='<option value="">-- Select Customer --</option>'+DB.customers.map(c=>`<option value="${c.id}">${c.name} – ${c.city}</option>`).join('');
+  }
+  renderSaleRows();updatePriceGuide();refreshBillPreview();
+}
+
+function addSaleRow(){saleRows.push({productId:'',qty:1,price:0});renderSaleRows();}
+function removeSaleRow(i){saleRows.splice(i,1);if(!saleRows.length)saleRows.push({productId:'',qty:1,price:0});renderSaleRows();refreshBillPreview();}
+
+function renderSaleRows(){
+  const c=document.getElementById('s-items-container');
+  c.innerHTML=saleRows.map((r,i)=>`<div class="sale-item-row">
+    <select class="sir-inp" onchange="onProdChange(${i},this.value)">
+      <option value="">-- Product --</option>
+      ${DB.products.map(p=>`<option value="${p.id}"${r.productId===p.id?' selected':''}>${p.name} (${p.unit})</option>`).join('')}
+    </select>
+    <input type="number" class="sir-inp" min="1" value="${r.qty}" onchange="saleRows[${i}].qty=Number(this.value)||1;refreshBillPreview()" placeholder="Qty">
+    <input type="number" class="sir-inp" value="${r.price||''}" onchange="saleRows[${i}].price=Number(this.value)||0;refreshBillPreview()" placeholder="Price ₹">
+    <span style="font-size:13px;font-weight:700;color:var(--primary)">${r.price&&r.qty?fmt(r.qty*r.price):'–'}</span>
+    <button class="sir-del" onclick="removeSaleRow(${i})">×</button>
+  </div>`).join('');
+}
+
+function onProdChange(i,pid){
+  saleRows[i].productId=pid;
+  const d=document.getElementById('s-date').value||todayStr();
+  saleRows[i].price=getPriceForDate(pid,d)||getLatestPrice(pid)||0;
+  renderSaleRows();refreshBillPreview();
+}
+
+function updatePriceGuide(){
+  const d=document.getElementById('s-date').value||todayStr();
+  document.getElementById('pg-date-label').textContent=fmtD(d);
+  document.getElementById('price-guide-tbody').innerHTML=DB.products.map(p=>{
+    const pr=getPriceForDate(p.id,d)||getLatestPrice(p.id);
+    return`<tr><td>${p.name}</td><td><strong>${fmt(pr)}</strong></td></tr>`;
+  }).join('');
+}
+
+function refreshBillPreview(){
+  const custId=document.getElementById('s-cust').value;
+  const d=document.getElementById('s-date').value||todayStr();
+  const disc=Number(document.getElementById('s-discount').value)||0;
+  const valid=saleRows.filter(r=>r.productId&&r.qty>0&&r.price>0);
+  const sub=valid.reduce((a,r)=>a+r.qty*r.price,0);
+  const grand=Math.max(0,sub-disc);
+  document.getElementById('s-subtotal').textContent=fmt(sub);
+  document.getElementById('s-disc-display').textContent=disc>0?'–'+fmt(disc):'₹0';
+  document.getElementById('s-grand').textContent=fmt(grand);
+  const nextBill=DB.sales.length?Math.max(...DB.sales.map(s=>s.billNo))+1:1;
+  const cust=custId?getC(custId):null;
+  const biz=DB.settings;
+  if(!valid.length){document.getElementById('bill-preview').innerHTML='<div class="empty"><div class="ei">🧾</div><p>Add items to preview</p></div>';return;}
+  document.getElementById('bill-preview').innerHTML=`
+    <div style="text-align:center;background:var(--primary);color:#fff;border-radius:10px;padding:12px;margin-bottom:12px">
+      <div style="font-family:'Sora',sans-serif;font-size:16px;font-weight:800">${biz.bizName||'ShopBook'}</div>
+      <div style="font-size:11px;opacity:.8">${biz.city||''} • ${biz.phone||''}</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px">
+      <div><strong>Bill #${nextBill}</strong><br><span style="color:var(--text3)">${fmtD(d)}</span></div>
+      <div style="text-align:right"><strong>${cust?cust.name:'Customer'}</strong><br><span style="color:var(--text3)">${cust?cust.city:'–'}</span></div>
+    </div>
+    ${valid.map(r=>`<div style="display:flex;justify-content:space-between;font-size:12.5px;border-bottom:1px dashed var(--border);padding:5px 0">
+      <span>${getP(r.productId).name} × ${r.qty}</span><span>${fmt(r.qty*r.price)}</span>
+    </div>`).join('')}
+    <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:var(--primary);padding:8px 0 4px;border-top:1.5px solid var(--border);margin-top:6px">
+      <span>TOTAL${disc>0?' (after discount)':''}</span><span>${fmt(grand)}</span>
+    </div>`;
+}
+
+function saveSale(){
+  const custId=document.getElementById('s-cust').value;
+  const d=document.getElementById('s-date').value;
+  const disc=Number(document.getElementById('s-discount').value)||0;
+  const valid=saleRows.filter(r=>r.productId&&r.qty>0&&r.price>0);
+  if(!custId){toast('⚠️ Select a customer',true);return;}
+  if(!valid.length){toast('⚠️ Add at least one item',true);return;}
+  const sub=valid.reduce((a,r)=>a+r.qty*r.price,0);
+  const grand=Math.max(0,sub-disc);
+  const nextBill=DB.sales.length?Math.max(...DB.sales.map(s=>s.billNo))+1:1;
+  const id=uid('S');
+  DB.sales.push({id,billNo:nextBill,date:d,customerId:custId,items:valid.map(r=>({productId:r.productId,qty:r.qty,price:r.price,total:r.qty*r.price})),discount:disc,grandTotal:grand,note:document.getElementById('s-note').value});
+  save();gsSyncSale(DB.sales[DB.sales.length-1]);toast(`✅ Bill #${nextBill} saved — ${fmt(grand)}`);clearSale();updatePayBadge();
+}
+
+function clearSale(){saleRows=[{productId:'',qty:1,price:0}];document.getElementById('s-cust').value='';document.getElementById('s-discount').value='0';document.getElementById('s-note').value='';document.getElementById('s-date').value=todayStr();renderSaleRows();refreshBillPreview();}
+
+// ═══════════════════════════════════════
+// SALES HISTORY
+// ═══════════════════════════════════════
+function renderSales(){
+  const srch=(document.getElementById('sh-search').value||'').toLowerCase();
+  const df=document.getElementById('sh-date').value;
+  const cf=document.getElementById('sh-cust').value;
+  // populate cust filter
+  const shc=document.getElementById('sh-cust');const shcv=shc.value;
+  shc.innerHTML='<option value="">All Customers</option>'+DB.customers.map(c=>`<option value="${c.id}"${c.id===shcv?' selected':''}>${c.name}</option>`).join('');
+  let list=[...DB.sales].sort((a,b)=>b.date.localeCompare(a.date)||b.billNo-a.billNo);
+  if(srch)list=list.filter(s=>String(s.billNo).includes(srch)||getC(s.customerId).name.toLowerCase().includes(srch));
+  if(df)list=list.filter(s=>s.date===df);
+  if(cf)list=list.filter(s=>s.customerId===cf);
+  const tbody=document.getElementById('sh-tbody');
+  tbody.innerHTML=list.map(s=>{
+    const c=getC(s.customerId);
+    const bal=getCustBalance(s.customerId);
+    const st=bal<=0?'<span class="badge b-ok">Paid</span>':'<span class="badge b-warn">Pending</span>';
+    const disc=s.discount>0?fmt(s.discount):'–';
+    return`<tr>
+      <td><strong>#${s.billNo}</strong></td>
+      <td>${fmtD(s.date)}</td>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.city}</td>
+      <td><span class="badge b-neu">${(s.items||[]).length} item${(s.items||[]).length>1?'s':''}</span></td>
+      <td>${fmt((s.items||[]).reduce((a,i)=>a+i.total,0))}</td>
+      <td style="color:var(--ok)">${disc}</td>
+      <td><strong>${fmt(s.grandTotal)}</strong></td>
+      <td>${st}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-s btn-sm" onclick="viewBill('${s.id}')">View</button>
+        <button class="btn btn-err btn-sm" onclick="deleteSale('${s.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="10"><div class="empty"><div class="ei">📋</div><h3>No sales found</h3></div></td></tr>';
+  const tot=list.reduce((a,s)=>a+s.grandTotal,0);
+  document.getElementById('sh-totals').innerHTML=`<span>Showing <strong>${list.length}</strong> bills</span><span style="margin-left:12px">Total: <strong>${fmt(tot)}</strong></span>`;
+}
+
+function clearSalesFilter(){document.getElementById('sh-search').value='';document.getElementById('sh-date').value='';document.getElementById('sh-cust').value='';renderSales();}
+
+function deleteSale(id){
+  if(!confirm('Delete this bill? Cannot be undone.'))return;
+  DB.sales=DB.sales.filter(s=>s.id!==id);
+  save();renderSales();toast('🗑️ Bill deleted');
+}
+
+function viewBill(saleId){
+  const s=DB.sales.find(x=>x.id===saleId);if(!s)return;
+  const c=getC(s.customerId);const biz=DB.settings;
+  const items=s.items||[];
+  const sub=items.reduce((a,i)=>a+i.total,0);
+  const disc=s.discount||0;
+  document.getElementById('bill-view').innerHTML=`
+    <div class="bill-header-strip">
+      <div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800">${biz.bizName||'ShopBook'}</div>
+      <div style="font-size:12px;opacity:.8;margin-top:3px">${biz.address||''} • ${biz.city||''}</div>
+      ${biz.phone?`<div style="font-size:12px;opacity:.8">📞 ${biz.phone}</div>`:''}
+      ${biz.gst?`<div style="font-size:11px;opacity:.7;margin-top:2px">GST: ${biz.gst}</div>`:''}
+    </div>
+    <div class="bill-from-to">
+      <div><div style="font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:4px">Billed To</div>
+        <div style="font-weight:700;font-size:14px">${c.name}</div>
+        <div style="font-size:12px;color:var(--text2)">${c.address||''}</div>
+        <div style="font-size:12px;color:var(--text2)">${c.city}</div>
+        <div style="font-size:12px;color:var(--text2)">${c.phone||''}</div>
+      </div>
+      <div style="text-align:right"><div style="font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:4px">Bill Info</div>
+        <div style="font-weight:800;font-size:16px">Bill #${s.billNo}</div>
+        <div style="font-size:12px;color:var(--text2)">Date: ${fmtD(s.date)}</div>
+        ${s.note?`<div style="font-size:11.5px;color:var(--text3);margin-top:4px">${s.note}</div>`:''}
+      </div>
+    </div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>#</th><th>Product</th><th>Unit</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+      <tbody>
+        ${items.map((it,i)=>{const p=getP(it.productId);return`<tr><td>${i+1}</td><td>${p.name}</td><td>${p.unit}</td><td>${it.qty}</td><td>${fmt(it.price)}</td><td>${fmt(it.total)}</td></tr>`}).join('')}
+      </tbody>
+    </table></div>
+    <div class="bill-summary">
+      <div class="bill-summary-row"><span>Subtotal</span><span>${fmt(sub)}</span></div>
+      ${disc>0?`<div class="bill-summary-row" style="color:var(--ok)"><span>Discount</span><span>– ${fmt(disc)}</span></div>`:''}
+      <div class="bill-summary-row bill-grand"><span>GRAND TOTAL</span><span>${fmt(s.grandTotal)}</span></div>
+    </div>
+    <div class="bill-watermark">Thank you for your business! • Powered by ShopBook v2</div>`;
+
+  // WhatsApp button - clean attractive message
+  const _div = '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501';
+  const _sub = items.reduce((a,it)=>a+it.total,0);
+  const _ilines = items.map((it,idx)=>{
+    const _p=getP(it.productId);
+    return `  ${idx+1}. ${_p.name}\n     ${it.qty} ${_p.unit} \u00d7 ${fmt(it.price)} = *${fmt(it.total)}*`;
+  }).join('\n');
+  const _waparts = [
+    `\ud83c\udfe2 *${biz.bizName||'MVK Traders'}*`,
+    (biz.city||biz.phone)?`${biz.city?'\ud83d\udccd '+biz.city:''}${biz.phone?' | \ud83d\udcde '+biz.phone:''}`:'',
+    '',
+    _div,
+    '\ud83e\uddfe *INVOICE / BILL*',
+    _div,
+    '',
+    `\ud83d\udc64 *Customer:* ${c.name}`,
+    `\ud83c\udfd9\ufe0f *City:* ${c.city}`,
+    `\ud83d\udcde *Phone:* ${c.phone||'\u2013'}`,
+    `\ud83d\uddd3\ufe0f *Date:* ${fmtD(s.date)}`,
+    `\ud83d\udd22 *Bill No:* #${s.billNo}`,
+    '',
+    _div,
+    '\ud83d\udce6 *ITEMS ORDERED*',
+    _div,
+    '',
+    _ilines,
+    '',
+    _div,
+    disc>0?`\ud83d\udcb8 Subtotal      :  ${fmt(_sub)}`:'',
+    disc>0?`\ud83c\udf81 Discount      : \u2013 ${fmt(disc)}`:'',
+    `\u2705 *GRAND TOTAL  :  ${fmt(s.grandTotal)}*`,
+    _div,
+    '',
+    `\ud83d\ude4f *Thank you, ${c.name.split(' ')[0]}!*`,
+    'We appreciate your order \u0026 look forward',
+    'to serving you again soon. \ud83d\ude0a',
+    '',
+    biz.phone?`\ud83d\udcf2 *Contact Us:* ${biz.phone}`:'',
+    biz.address?`\ud83d\udccd ${biz.address}`:'',
+    '',
+    '_Powered by ShopBook \u26a1_'
+  ];
+  const waText=encodeURIComponent(_waparts.join('\n'));
+  document.getElementById('bill-wa-btn').onclick=()=>window.open(`https://wa.me/${c.phone?c.phone.replace(/\D/g,''):''}?text=${waText}`,'_blank');
+  openMo('mo-bill');
+}
+
+function exportCSV(){
+  const rows=[['Bill#','Date','Customer','City','Product','Qty','Price','Item Total','Discount','Grand Total']];
+  DB.sales.forEach(s=>{
+    const c=getC(s.customerId);
+    (s.items||[]).forEach((it,j)=>{
+      const p=getP(it.productId);
+      rows.push([s.billNo,s.date,c.name,c.city,p.name,it.qty,it.price,it.total,j===0?(s.discount||0):'',j===0?s.grandTotal:'']);
+    });
+  });
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='ShopBook_Sales.csv';a.click();
+  toast('⬇️ CSV exported!');
+}
+
+// ═══════════════════════════════════════
+// PURCHASES
+// ═══════════════════════════════════════
+function renderPurchases(){
+  const ms=todayStr().slice(0,7)+'-01';
+  const month=DB.purchases.filter(x=>x.date>=ms);
+  document.getElementById('pur-month').textContent=fmt(month.reduce((a,x)=>a+x.total,0));
+  document.getElementById('pur-count').textContent=month.length;
+  const sup={};DB.purchases.forEach(x=>{if(!sup[x.supplier])sup[x.supplier]=0;sup[x.supplier]+=x.total;});
+  const top=Object.entries(sup).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('pur-top').textContent=top?top[0]:'–';
+  const list=[...DB.purchases].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('pur-tbody').innerHTML=list.map(x=>`<tr>
+    <td>${fmtD(x.date)}</td><td><strong>${x.supplier}</strong></td><td>${getP(x.productId).name}</td>
+    <td>${x.qty}</td><td>${fmt(x.rate)}</td><td><strong>${fmt(x.total)}</strong></td><td>${x.note||'–'}</td>
+  </tr>`).join('')||'<tr><td colspan="7"><div class="empty"><div class="ei">🚛</div><h3>No purchases yet</h3></div></td></tr>';
+}
+
+function savePurchase(){
+  const supplier=document.getElementById('pur-supplier').value.trim();
+  const pid=document.getElementById('pur-prod').value;
+  const qty=Number(document.getElementById('pur-qty').value);
+  const rate=Number(document.getElementById('pur-rate').value);
+  const d=document.getElementById('pur-date').value;
+  if(!supplier||!pid||!qty||!d){toast('⚠️ Fill all required fields',true);return;}
+  const total=document.getElementById('pur-total').value?Number(document.getElementById('pur-total').value):qty*rate;
+  DB.purchases.push({id:uid('PUR'),date:d,supplier,productId:pid,qty,rate,total,note:document.getElementById('pur-note').value});
+  save();gsSyncPurchase(DB.purchases[DB.purchases.length-1]);closeMo('mo-purchase');renderPurchases();toast('\u2705 Purchase saved!');
+}
+
+// ═══════════════════════════════════════
+// PAYMENTS
+// ═══════════════════════════════════════
+function renderPayments(){
+  const tc=DB.payments.reduce((a,p)=>a+p.amount,0);
+  const to=DB.customers.reduce((a,c)=>a+Math.max(0,getCustBalance(c.id)),0);
+  const nd=DB.customers.filter(c=>getCustBalance(c.id)>0).length;
+  document.getElementById('pay-total-coll').textContent=fmt(tc);
+  document.getElementById('pay-total-out').textContent=fmt(to);
+  document.getElementById('pay-count-due').textContent=nd;
+
+  // overdue alert (>30 days)
+  const overdue=DB.customers.filter(c=>{
+    if(getCustBalance(c.id)<=0)return false;
+    const ls=DB.sales.filter(s=>s.customerId===c.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    return ls&&Math.round((new Date()-new Date(ls.date))/86400000)>30;
+  });
+  document.getElementById('overdue-alert').innerHTML=overdue.length?`<div class="sec-alert err">⚠️ <strong>${overdue.length} customer(s)</strong> have bills older than 30 days without full payment: ${overdue.map(c=>c.name).join(', ')}</div>`:'';
+
+  document.getElementById('pay-tbody').innerHTML=DB.customers.map(c=>{
+    const ts=DB.sales.filter(s=>s.customerId===c.id).reduce((a,s)=>a+s.grandTotal,0);
+    const tp=DB.payments.filter(p=>p.customerId===c.id).reduce((a,p)=>a+p.amount,0);
+    const bal=ts-tp;
+    const ls=DB.sales.filter(s=>s.customerId===c.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    if(ts===0&&tp===0)return'';
+    const st=bal>0?'<span class="badge b-err">Due</span>':bal<0?'<span class="badge b-info">Advance</span>':'<span class="badge b-ok">Clear</span>';
+    return`<tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.city}</td>
+      <td>${fmt(ts)}</td>
+      <td style="color:var(--ok)">${fmt(tp)}</td>
+      <td style="color:${bal>0?'var(--err)':bal<0?'var(--info)':'var(--ok)'};font-weight:800">${bal<0?'Adv: ':''}${fmt(Math.abs(bal))}</td>
+      <td>${ls?fmtD(ls.date):'–'}</td>
+      <td>${st}</td>
+      <td><button class="btn btn-p btn-sm" onclick="quickPay('${c.id}')">+ Pay</button></td>
+    </tr>`;
+  }).filter(Boolean).join('')||'<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text3)">No transactions yet</td></tr>';
+
+  const logs=[...DB.payments].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('paylog-tbody').innerHTML=logs.map(p=>`<tr>
+    <td>${fmtD(p.date)}</td>
+    <td><strong>${getC(p.customerId).name}</strong></td>
+    <td style="color:var(--ok);font-weight:700">${fmt(p.amount)}</td>
+    <td><span class="badge b-info">${p.mode||'Cash'}</span></td>
+    <td>${p.note||'–'}</td>
+  </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">No payments yet</td></tr>';
+}
+
+function quickPay(cid){
+  document.getElementById('pay-cust').value=cid;
+  const bal=getCustBalance(cid);
+  document.getElementById('pay-balance-info').style.display='block';
+  document.getElementById('pay-balance-info').innerHTML=`Outstanding balance: <strong style="color:var(--err)">${fmt(Math.max(0,bal))}</strong>`;
+  openMo('mo-payment');
+}
+
+function savePayment(){
+  const cid=document.getElementById('pay-cust').value;
+  const amt=Number(document.getElementById('pay-amt').value);
+  const d=document.getElementById('pay-date').value;
+  if(!cid){toast('⚠️ Select customer',true);return;}
+  if(!amt||amt<=0){toast('⚠️ Enter valid amount',true);return;}
+  if(!d){toast('⚠️ Select date',true);return;}
+  DB.payments.push({id:uid('PAY'),customerId:cid,amount:amt,date:d,mode:document.getElementById('pay-mode').value,note:document.getElementById('pay-note').value});
+  save();gsSyncPayment(DB.payments[DB.payments.length-1]);closeMo('mo-payment');
+  document.getElementById('pay-amt').value='';document.getElementById('pay-note').value='';
+  document.getElementById('pay-balance-info').style.display='none';
+  renderPayments();updatePayBadge();toast('\u2705 Payment of '+fmt(amt)+' recorded!');
+}
+
+// ═══════════════════════════════════════
+// REPORTS
+// ═══════════════════════════════════════
+function renderReports(){
+  const from=document.getElementById('r-from').value;
+  const to=document.getElementById('r-to').value;
+  let sales=[...DB.sales];
+  if(from)sales=sales.filter(s=>s.date>=from);
+  if(to)sales=sales.filter(s=>s.date<=to);
+  const total=sales.reduce((a,s)=>a+s.grandTotal,0);
+  const coll=DB.payments.filter(p=>(!from||p.date>=from)&&(!to||p.date<=to)).reduce((a,p)=>a+p.amount,0);
+  const cost=DB.purchases.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)).reduce((a,x)=>a+x.total,0);
+  document.getElementById('r-total').textContent=fmt(total);
+  document.getElementById('r-bills').textContent=sales.length+' bills';
+  document.getElementById('r-coll').textContent=fmt(coll);
+  document.getElementById('r-out').textContent=fmt(Math.max(0,total-coll));
+  document.getElementById('r-cost').textContent=fmt(cost);
+
+  // Top customers
+  const cm={};sales.forEach(s=>{cm[s.customerId]=(cm[s.customerId]||0)+s.grandTotal;});
+  const topC=Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  document.getElementById('r-topcust').innerHTML=topC.map(([id,amt])=>{
+    const c=getC(id);const pct=total?Math.round(amt/total*100):0;
+    return`<tr><td><strong>${c.name}</strong></td><td>${c.city}</td><td>${fmt(amt)}</td><td><div class="prog-bar"><div class="prog-fill ok" style="width:${pct}%"></div></div><span style="font-size:11px;color:var(--text3)">${pct}%</span></td></tr>`;
+  }).join('')||'<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text3)">No data</td></tr>';
+
+  // Top products
+  const pm={};sales.forEach(s=>(s.items||[]).forEach(it=>{if(!pm[it.productId])pm[it.productId]={qty:0,rev:0};pm[it.productId].qty+=Number(it.qty);pm[it.productId].rev+=it.total;}));
+  const topP=Object.entries(pm).sort((a,b)=>b[1].rev-a[1].rev).slice(0,8);
+  document.getElementById('r-topprod').innerHTML=topP.map(([id,d])=>{const p=getP(id);return`<tr><td><strong>${p.name}</strong></td><td>${d.qty} ${p.unit}s</td><td>${fmt(d.rev)}</td></tr>`;}).join('')||'<tr><td colspan="3" style="text-align:center;padding:20px;color:var(--text3)">No data</td></tr>';
+
+  // By date
+  const dm={};sales.forEach(s=>{if(!dm[s.date])dm[s.date]={bills:0,total:0};dm[s.date].bills++;dm[s.date].total+=s.grandTotal;});
+  document.getElementById('r-bydate').innerHTML=Object.entries(dm).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,v])=>{
+    const dp=DB.payments.filter(p=>p.date===d).reduce((a,p)=>a+p.amount,0);
+    return`<tr><td>${fmtD(d)}</td><td>${v.bills}</td><td>${fmt(v.total)}</td><td style="color:var(--ok)">${fmt(dp)}</td><td style="color:${v.total-dp>0?'var(--err)':'var(--ok)'}">${fmt(Math.max(0,v.total-dp))}</td></tr>`;
+  }).join('')||'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">No data</td></tr>';
+
+  // By city
+  const cit={};sales.forEach(s=>{const c=getC(s.customerId).city;if(!cit[c])cit[c]={custs:new Set(),bills:0,total:0};cit[c].custs.add(s.customerId);cit[c].bills++;cit[c].total+=s.grandTotal;});
+  document.getElementById('r-bycity').innerHTML=Object.entries(cit).sort((a,b)=>b[1].total-a[1].total).map(([city,v])=>`<tr><td><strong>${city}</strong></td><td>${v.custs.size}</td><td>${v.bills}</td><td>${fmt(v.total)}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text3)">No data</td></tr>';
+}
+
+// ═══════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════
+function loadSettings(){
+  const s=DB.settings;
+  document.getElementById('set-biz-name').value=s.bizName||'';
+  document.getElementById('set-owner').value=s.owner||'';
+  document.getElementById('set-phone').value=s.phone||'';
+  document.getElementById('set-addr').value=s.address||'';
+  document.getElementById('set-city').value=s.city||'';
+  document.getElementById('set-gst').value=s.gst||'';
+  document.getElementById('set-gs-url').value=s.gsUrl||'';
+  updateGSDot();
+  // app stats
+  document.getElementById('app-stats').innerHTML=`
+    <div>Total Customers: <strong>${DB.customers.length}</strong></div>
+    <div>Total Products: <strong>${DB.products.length}</strong></div>
+    <div>Total Bills: <strong>${DB.sales.length}</strong></div>
+    <div>Total Purchases: <strong>${DB.purchases.length}</strong></div>
+    <div>Total Payments: <strong>${DB.payments.length}</strong></div>
+    <div>Price Entries: <strong>${DB.prices.length}</strong></div>
+    <div style="margin-top:6px;font-size:11.5px;color:var(--text3)">Data stored in browser localStorage</div>`;
+}
+
+function saveSettings(){
+  DB.settings={bizName:document.getElementById('set-biz-name').value,owner:document.getElementById('set-owner').value,phone:document.getElementById('set-phone').value,address:document.getElementById('set-addr').value,city:document.getElementById('set-city').value,gst:document.getElementById('set-gst').value,gsUrl:(document.getElementById('set-gs-url').value||'').trim()};
+  save();
+  document.getElementById('sb-biz-name').textContent=DB.settings.bizName||'MVK Traders';
+  document.getElementById('sb-biz-sub').textContent=DB.settings.owner||'Raju';
+  updateGSDot();
+  toast('✅ Settings saved!');
+}
+
+function exportData(){
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(DB,null,2));
+  a.download='ShopBook_Backup_'+todayStr()+'.json';a.click();
+  toast('⬇️ Backup exported!');
+}
+
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{DB=JSON.parse(ev.target.result);save();toast('✅ Data imported successfully!');renderDashboard();loadSettings();}catch(err){toast('⚠️ Invalid file',true);}};
+  r.readAsText(f);
+}
+
+function resetAll(){
+  if(!confirm('⚠️ This will DELETE ALL DATA permanently. Are you sure?'))return;
+  if(!confirm('Last chance! Delete everything?'))return;
+  localStorage.removeItem('sb2_db');location.reload();
+}
+
+// ═══════════════════════════════════════
+// GLOBAL SEARCH
+// ═══════════════════════════════════════
+function globalSearch(q){
+  if(!q)return;
+  const ql=q.toLowerCase();
+  const c=DB.customers.filter(x=>x.name.toLowerCase().includes(ql));
+  const s=DB.sales.filter(x=>String(x.billNo).includes(q)||getC(x.customerId).name.toLowerCase().includes(ql));
+  if(c.length===1){nav('customers',document.querySelector('[onclick*=customers]'));setTimeout(()=>{document.getElementById('c-search').value=q;renderCustomers();},100);}
+  else if(s.length){nav('sales',document.querySelector('[onclick*=sales]'));setTimeout(()=>{document.getElementById('sh-search').value=q;renderSales();},100);}
+}
+
+// ═══════════════════════════════════════
+// DROPDOWNS
+// ═══════════════════════════════════════
+function populateDropdowns(){
+  const custOpts='<option value="">-- Select Customer --</option>'+DB.customers.map(c=>`<option value="${c.id}">${c.name} – ${c.city}</option>`).join('');
+  const prodOpts='<option value="">-- Select Product --</option>'+DB.products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  ['pay-cust'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=custOpts;});
+  ['pur-prod','sa-prod'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=prodOpts;});
+  // sale customer
+  const sc=document.getElementById('s-cust');
+  if(sc){const cv=sc.value;sc.innerHTML=custOpts;if(cv)sc.value=cv;}
+}
+
+function populateMoDropdowns(){populateDropdowns();}
+
+// qty×rate auto-fill in purchase modal
+document.addEventListener('DOMContentLoaded',()=>{
+  const pq=document.getElementById('pur-qty'),pr=document.getElementById('pur-rate'),pt=document.getElementById('pur-total');
+  if(pq&&pr)['input'].forEach(ev=>{pq.addEventListener('input',()=>{if(pq.value&&pr.value)pt.value=Number(pq.value)*Number(pr.value);});pr.addEventListener('input',()=>{if(pq.value&&pr.value)pt.value=Number(pq.value)*Number(pr.value);});});
+  document.getElementById('pay-cust').addEventListener('change',function(){
+    const bal=getCustBalance(this.value);
+    const bi=document.getElementById('pay-balance-info');
+    if(this.value&&bal>0){bi.style.display='block';bi.innerHTML=`Outstanding: <strong style="color:var(--err)">${fmt(bal)}</strong>  — <button class="btn btn-s btn-sm" onclick="document.getElementById('pay-amt').value=${bal}">Fill Full Amount</button>`;}else{bi.style.display='none';}
+  });
+});
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+window.onload=function(){
+  load();
+  const now=new Date();
+  document.getElementById('tb-date').textContent=now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('price-date').value=todayStr();
+  document.getElementById('pay-date').value=todayStr();
+  document.getElementById('pur-date').value=todayStr();
+  document.getElementById('r-from').value=dShift(todayStr(),-30);
+  document.getElementById('r-to').value=todayStr();
+  // biz name in sidebar
+  document.getElementById('sb-biz-name').textContent=DB.settings.bizName||'MVK Traders';
+  document.getElementById('sb-biz-sub').textContent=DB.settings.owner||'Raju';
+  populateDropdowns();
+  initNewSale();
+  renderDashboard();
+  document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+};
+
+// ═══════════════════════════════════════
+// GOOGLE SHEETS INTEGRATION
+// ═══════════════════════════════════════
+function getGSUrl(){return (DB.settings&&DB.settings.gsUrl)||'';}
+
+function updateGSDot(){
+  const dot=document.getElementById('gs-dot');
+  if(!dot)return;
+  const url=getGSUrl();
+  dot.style.background=url?'#1E7A50':'#ccc';
+  dot.title=url?'Connected: '+url:'Not connected';
+}
+
+function gsMsg(msg,ok=true){
+  const el=document.getElementById('gs-msg');
+  if(!el)return;
+  el.innerHTML=`<span style="color:${ok?'var(--ok)':'var(--err)'}">${msg}</span>`;
+  setTimeout(()=>{if(el)el.innerHTML='';},6000);
+}
+
+async function callGS(params, body=null){
+  const url=getGSUrl();
+  if(!url){toast('⚠️ No Google Sheets URL set in Settings',true);return null;}
+  try{
+    let res;
+    if(body){
+      res=await fetch(url,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'text/plain'}});
+    } else {
+      const qs=Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+      res=await fetch(url+'?'+qs);
+    }
+    const data=await res.json();
+    return data;
+  } catch(e){
+    console.error('GS Error:',e);
+    return{status:'error',message:e.toString()};
+  }
+}
+
+async function testGS(){
+  gsMsg('⏳ Testing connection...');
+  const url=document.getElementById('set-gs-url').value.trim();
+  if(!url){gsMsg('⚠️ Please enter the Apps Script URL first',false);return;}
+  DB.settings.gsUrl=url;save();
+  try{
+    const res=await fetch(url+'?action=ping');
+    const data=await res.json();
+    if(data.status==='ok'){
+      gsMsg('✅ Connected! '+data.message);
+      document.getElementById('gs-dot').style.background='#1E7A50';
+      toast('✅ Google Sheets connected!');
+    } else {
+      gsMsg('❌ Error: '+(data.message||'Unknown error'),false);
+    }
+  } catch(e){
+    gsMsg('❌ Cannot connect. Check URL or deploy as "Anyone". Error: '+e.message,false);
+  }
+}
+
+async function setupGS(){
+  gsMsg('⏳ Setting up sheets...');
+  const res=await callGS({},{action:'setup'});
+  if(!res)return;
+  if(res.status==='ok'){gsMsg('✅ '+res.message);toast('✅ Sheets created in Google Sheets!');}
+  else{gsMsg('❌ '+res.message,false);}
+}
+
+async function syncAllGS(){
+  const url=getGSUrl();
+  if(!url){toast('⚠️ Set Google Sheets URL in Settings first',true);return;}
+  gsMsg('⏳ Syncing all data to Google Sheets...');
+  toast('⏳ Syncing...');
+  const res=await callGS({},{action:'syncAll',data:DB});
+  if(!res)return;
+  if(res.status==='ok'){
+    gsMsg('✅ '+res.message+' ('+new Date().toLocaleTimeString('en-IN')+')');
+    toast('✅ All data synced to Google Sheets!');
+  } else {
+    gsMsg('❌ '+(res.message||'Sync failed'),false);
+    toast('❌ Sync failed',true);
+  }
+}
+
+// Auto-sync individual records after save
+async function gsSyncSale(sale){
+  const url=getGSUrl();if(!url)return;
+  const c=getC(sale.customerId);
+  const salePayload={...sale,customerName:c.name,customerCity:c.city};
+  const itemsPayload=(sale.items||[]).map(it=>{const p=getP(it.productId);return{...it,productName:p.name,unit:p.unit};});
+  callGS({},{action:'addSale',sale:salePayload,items:itemsPayload}).then(r=>{
+    if(r&&r.status==='ok')toast('✅ Bill also saved to Google Sheets ☁️');
+  });
+}
+
+async function gsSyncPayment(pay){
+  const url=getGSUrl();if(!url)return;
+  const c=getC(pay.customerId);
+  callGS({},{action:'addPayment',row:[pay.id,pay.date,pay.customerId,c.name,c.city,pay.amount,pay.mode||'Cash',pay.note||'',new Date().toLocaleDateString('en-IN')]});
+}
+
+async function gsSyncPurchase(pur){
+  const url=getGSUrl();if(!url)return;
+  const p=getP(pur.productId);
+  callGS({},{action:'addPurchase',row:[pur.id,pur.date,pur.supplier,pur.productId,p.name,pur.qty,pur.rate,pur.total,pur.note||'',new Date().toLocaleDateString('en-IN')]});
+}
+
+async function gsSyncCustomer(cust){
+  const url=getGSUrl();if(!url)return;
+  callGS({},{action:'addCustomer',row:[cust.id,cust.name,cust.city,cust.phone||'',cust.type||'',cust.address||'',new Date().toLocaleDateString('en-IN')]});
+}
+
+// Download Apps Script code
+function downloadAppsScript(){
+  const code = `// ShopBook Google Apps Script Backend
+// Paste this in script.google.com -> New Project
+// Then: Deploy -> New Deployment -> Web App -> Anyone -> Deploy -> Copy URL
+
+const SHEET_NAME_CUSTOMERS = "Customers";
+const SHEET_NAME_PRODUCTS = "Products";
+const SHEET_NAME_PRICES = "Daily Prices";
+const SHEET_NAME_SALES = "Sales";
+const SHEET_NAME_SALE_ITEMS = "Sale Items";
+const SHEET_NAME_PAYMENTS = "Payments";
+const SHEET_NAME_PURCHASES = "Purchases";
+const SHEET_NAME_DASHBOARD = "Dashboard";
+
+function doGet(e){
+  try{
+    const action=e.parameter.action, ss=SpreadsheetApp.getActiveSpreadsheet();
+    if(action==="ping") return json({status:"ok",message:"ShopBook connected to Google Sheets!"});
+    if(action==="readAll"){
+      return json({status:"ok",data:{
+        customers:readSheet(ss,SHEET_NAME_CUSTOMERS),products:readSheet(ss,SHEET_NAME_PRODUCTS),
+        prices:readSheet(ss,SHEET_NAME_PRICES),sales:readSheet(ss,SHEET_NAME_SALES),
+        payments:readSheet(ss,SHEET_NAME_PAYMENTS),purchases:readSheet(ss,SHEET_NAME_PURCHASES)
+      }});
+    }
+    return json({status:"error",message:"Unknown action"});
+  }catch(err){return json({status:"error",message:err.toString()});}
+}
+
+function doPost(e){
+  try{
+    const p=JSON.parse(e.postData.contents), action=p.action, ss=SpreadsheetApp.getActiveSpreadsheet();
+    if(action==="setup"){setupSheets(ss);return json({status:"ok",message:"All 7 sheets created!"});}
+    if(action==="syncAll"){setupSheets(ss);syncAll(ss,p.data);updateDashboard(ss,p.data);return json({status:"ok",message:"All data synced to Google Sheets!"});}
+    if(action==="addSale"){addSaleRow(ss,p.sale,p.items);return json({status:"ok",message:"Sale saved!"});}
+    if(action==="addPayment"){appendRow(ss,SHEET_NAME_PAYMENTS,p.row);return json({status:"ok",message:"Payment saved!"});}
+    if(action==="addPurchase"){appendRow(ss,SHEET_NAME_PURCHASES,p.row);return json({status:"ok",message:"Purchase saved!"});}
+    if(action==="addCustomer"){appendRow(ss,SHEET_NAME_CUSTOMERS,p.row);return json({status:"ok",message:"Customer saved!"});}
+    return json({status:"error",message:"Unknown: "+action});
+  }catch(err){return json({status:"error",message:err.toString()});}
+}
+
+function setupSheets(ss){
+  const schemas={
+    [SHEET_NAME_CUSTOMERS]:["Customer ID","Shop Name","City","Phone","Type","Address","Added On"],
+    [SHEET_NAME_PRODUCTS]:["Product ID","Product Name","Category","Unit","Ref Price","Min Stock","Opening Stock","Added On"],
+    [SHEET_NAME_PRICES]:["Date","Product ID","Product Name","Price (Rs)","Entered On"],
+    [SHEET_NAME_SALES]:["Bill No","Sale ID","Date","Customer ID","Customer Name","City","Discount","Grand Total (Rs)","Note","Created On"],
+    [SHEET_NAME_SALE_ITEMS]:["Bill No","Sale ID","Product ID","Product Name","Qty","Unit","Price (Rs)","Total (Rs)"],
+    [SHEET_NAME_PAYMENTS]:["Payment ID","Date","Customer ID","Customer Name","City","Amount (Rs)","Mode","Note","Created On"],
+    [SHEET_NAME_PURCHASES]:["Purchase ID","Date","Supplier","Product ID","Product Name","Qty","Rate (Rs)","Total (Rs)","Note","Created On"]
+  };
+  for(const [name,headers] of Object.entries(schemas)){
+    let sheet=ss.getSheetByName(name)||ss.insertSheet(name);
+    if(sheet.getLastRow()===0){
+      sheet.appendRow(headers);
+      sheet.getRange(1,1,1,headers.length).setBackground("#1A0D05").setFontColor("#FFD4A0").setFontWeight("bold");
+      sheet.setFrozenRows(1);
+    }
+  }
+  if(!ss.getSheetByName(SHEET_NAME_DASHBOARD))ss.insertSheet(SHEET_NAME_DASHBOARD);
+}
+
+function syncAll(ss,data){
+  if(!data)return;
+  clearWrite(ss,SHEET_NAME_CUSTOMERS,["Customer ID","Shop Name","City","Phone","Type","Address","Added On"],
+    (data.customers||[]).map(c=>[c.id,c.name,c.city,c.phone||"",c.type||"",c.address||"",new Date().toLocaleDateString("en-IN")]));
+  clearWrite(ss,SHEET_NAME_PRODUCTS,["Product ID","Product Name","Category","Unit","Ref Price","Min Stock","Opening Stock","Added On"],
+    (data.products||[]).map(p=>[p.id,p.name,p.category,p.unit,p.refprice,p.minStock||5,p.openingStock||0,new Date().toLocaleDateString("en-IN")]));
+  clearWrite(ss,SHEET_NAME_PRICES,["Date","Product ID","Product Name","Price (Rs)","Entered On"],
+    (data.prices||[]).map(pr=>{const prod=(data.products||[]).find(p=>p.id===pr.productId)||{name:"Unknown"};return[pr.date,pr.productId,prod.name,pr.price,new Date().toLocaleDateString("en-IN")];}));
+  clearWrite(ss,SHEET_NAME_SALES,["Bill No","Sale ID","Date","Customer ID","Customer Name","City","Discount","Grand Total (Rs)","Note","Created On"],
+    (data.sales||[]).map(s=>{const c=(data.customers||[]).find(x=>x.id===s.customerId)||{name:"Unknown",city:""};return[s.billNo,s.id,s.date,s.customerId,c.name,c.city,s.discount||0,s.grandTotal,s.note||"",new Date().toLocaleDateString("en-IN")];}));
+  const items=[];(data.sales||[]).forEach(s=>(s.items||[]).forEach(it=>{const p=(data.products||[]).find(x=>x.id===it.productId)||{name:"Unknown",unit:""};items.push([s.billNo,s.id,it.productId,p.name,it.qty,p.unit,it.price,it.total]);}));
+  clearWrite(ss,SHEET_NAME_SALE_ITEMS,["Bill No","Sale ID","Product ID","Product Name","Qty","Unit","Price (Rs)","Total (Rs)"],items);
+  clearWrite(ss,SHEET_NAME_PAYMENTS,["Payment ID","Date","Customer ID","Customer Name","City","Amount (Rs)","Mode","Note","Created On"],
+    (data.payments||[]).map(p=>{const c=(data.customers||[]).find(x=>x.id===p.customerId)||{name:"Unknown",city:""};return[p.id,p.date,p.customerId,c.name,c.city,p.amount,p.mode||"Cash",p.note||"",new Date().toLocaleDateString("en-IN")];}));
+  clearWrite(ss,SHEET_NAME_PURCHASES,["Purchase ID","Date","Supplier","Product ID","Product Name","Qty","Rate (Rs)","Total (Rs)","Note","Created On"],
+    (data.purchases||[]).map(x=>{const p=(data.products||[]).find(y=>y.id===x.productId)||{name:"Unknown"};return[x.id,x.date,x.supplier,x.productId,p.name,x.qty,x.rate,x.total,x.note||"",new Date().toLocaleDateString("en-IN")];}));
+  updateDashboard(ss,data);
+}
+
+function addSaleRow(ss,sale,items){
+  appendRow(ss,SHEET_NAME_SALES,[sale.billNo,sale.id,sale.date,sale.customerId,sale.customerName||"",sale.customerCity||"",sale.discount||0,sale.grandTotal,sale.note||"",new Date().toLocaleDateString("en-IN")]);
+  (items||[]).forEach(it=>appendRow(ss,SHEET_NAME_SALE_ITEMS,[sale.billNo,sale.id,it.productId,it.productName,it.qty,it.unit,it.price,it.total]));
+}
+
+function updateDashboard(ss,data){
+  const dash=ss.getSheetByName(SHEET_NAME_DASHBOARD);if(!dash)return;
+  dash.clearContents();
+  const salesS=ss.getSheetByName(SHEET_NAME_SALES),payS=ss.getSheetByName(SHEET_NAME_PAYMENTS);
+  const sd=salesS&&salesS.getLastRow()>1?salesS.getRange(2,1,salesS.getLastRow()-1,10).getValues():[];
+  const pd=payS&&payS.getLastRow()>1?payS.getRange(2,1,payS.getLastRow()-1,9).getValues():[];
+  const today=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),"yyyy-MM-dd");
+  const m=today.slice(0,7);
+  const rows=[
+    ["MVK TRADERS — SHOPBOOK DASHBOARD","","Last Updated: "+new Date().toLocaleString("en-IN")],["","",""],
+    ["KEY METRICS","",""],
+    ["Today Sales",sd.filter(r=>r[2]===today).reduce((a,r)=>a+Number(r[7]),0),sd.filter(r=>r[2]===today).length+" bills"],
+    ["This Month Sales",sd.filter(r=>String(r[2]).startsWith(m)).reduce((a,r)=>a+Number(r[7]),0),""],
+    ["Total Sales",sd.reduce((a,r)=>a+Number(r[7]),0),sd.length+" bills"],
+    ["Total Collected",pd.reduce((a,r)=>a+Number(r[5]),0),""],
+    ["Outstanding",sd.reduce((a,r)=>a+Number(r[7]),0)-pd.reduce((a,r)=>a+Number(r[5]),0),"Pending"]
+  ];
+  dash.getRange(1,1,rows.length,3).setValues(rows);
+  dash.getRange(1,1,1,3).merge().setBackground("#1A0D05").setFontColor("#FFD4A0").setFontWeight("bold").setFontSize(14);
+  dash.getRange(3,1,1,3).setBackground("#D4680F").setFontColor("#FFFFFF").setFontWeight("bold");
+}
+
+function clearWrite(ss,name,headers,rows){
+  let s=ss.getSheetByName(name)||ss.insertSheet(name);
+  s.clearContents();s.appendRow(headers);
+  s.getRange(1,1,1,headers.length).setBackground("#1A0D05").setFontColor("#FFD4A0").setFontWeight("bold");
+  s.setFrozenRows(1);
+  if(rows.length>0)s.getRange(2,1,rows.length,headers.length).setValues(rows);
+}
+
+function appendRow(ss,name,row){
+  let s=ss.getSheetByName(name)||ss.insertSheet(name);
+  s.appendRow(row);
+}
+
+function readSheet(ss,name){
+  const s=ss.getSheetByName(name);if(!s||s.getLastRow()<2)return[];
+  const h=s.getRange(1,1,1,s.getLastColumn()).getValues()[0];
+  return s.getRange(2,1,s.getLastRow()-1,s.getLastColumn()).getValues().map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]);return o;});
+}
+
+function json(obj){return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);}
+`;
+  const blob = new Blob([code], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ShopBook_GoogleAppsScript.gs';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('\u2b07\ufe0f Apps Script code downloaded!');
+}
+</script>
+</body>
+</html>
